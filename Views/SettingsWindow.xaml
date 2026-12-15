@@ -165,6 +165,16 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <DataTemplate x:Key="FontItemTemplate">
+      <Grid Width="232">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="1" Text="Aa" FontFamily="{Binding Family}" FontSize="14" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+      </Grid>
+    </DataTemplate>
   </Window.Resources>
 
   <Border CornerRadius="8" Background="{DynamicResource FlyoutTint}" BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1" ClipToBounds="True">
@@ -376,6 +386,57 @@
                       <RadioButton Content="{loc:Loc Pos_Right}" Tag="right" GroupName="stripPos" Style="{StaticResource SegmentRadioStyle}" Checked="StripRadio_Checked"/>
                     </StackPanel>
                   </Border>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Widget font -->
+          <TextBlock Text="{loc:Loc Sec_WidgetFont}" Style="{StaticResource SecTitleStyle}"/>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="Aa" Style="{StaticResource MonoBadgeTextStyle}" FontSize="10.5"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{loc:Loc Row_FontTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_FontDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <ComboBox x:Name="FontBox" Grid.Column="2" Width="280" Style="{StaticResource AppComboBoxStyle}"
+                            ItemTemplate="{StaticResource FontItemTemplate}" SelectionChanged="FontBox_SelectionChanged"
+                            VerticalAlignment="Center" ToolTip="{loc:Loc Row_FontTitle}"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="12" Style="{StaticResource MonoBadgeTextStyle}" FontSize="10.5"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{loc:Loc Row_FontSizeTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_FontSizeDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="FontSmallerButton" Content="−" Style="{StaticResource StepButtonStyle}"
+                            Click="FontSmaller_Click" ToolTip="{loc:Loc Tip_FontSmaller}"/>
+                    <TextBlock x:Name="FontSizeValueText" Width="58" TextAlignment="Center" VerticalAlignment="Center"
+                               FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <Button x:Name="FontLargerButton" Content="+" Style="{StaticResource StepButtonStyle}"
+                            Click="FontLarger_Click" ToolTip="{loc:Loc Tip_FontLarger}"/>
+                  </StackPanel>
                 </Grid>
               </Border>
             </StackPanel>

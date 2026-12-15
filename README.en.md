@@ -5,13 +5,14 @@
 Loady is a compact load and temperature monitor for the Windows taskbar. It takes the bottom-left spot of the traffic monitor and shows what matters without opening Task Manager:
 
 ```text
-CPU 12%   RAM 41%   CPU 42°
-GPU 2%    VRAM 14%  GPU 37°
+CPU  12% 42°  │  RAM  41%
+GPU   2% 37°  │  VRAM 15%
 ```
 
-- **Top row:** CPU load, RAM load and CPU temperature.
-- **Bottom row:** GPU load, VRAM load and GPU temperature.
-- **VRAM first:** it is highlighted with the accent color in the widget and gets a dedicated large card in the flyout with used/total memory and a sparkline.
+- **Left — CPU and GPU:** `CPU` and `GPU` are labelled once, with load and temperature side by side.
+- **Right — memory:** `RAM` and `VRAM` align with the CPU and GPU rows and are separated by a thin vertical divider.
+- **Clear hierarchy:** values are larger and brighter than labels; color only reflects severity thresholds (normal / warning / critical). VRAM is not highlighted with a separate color in the widget.
+- **VRAM first:** in the flyout it gets a dedicated large card with used/total memory and a sparkline.
 - **Click flyout:** VRAM, CPU and GPU tiles with temperatures and one-minute sparklines, RAM, update time and a Task Manager link.
 - **Hover card:** a compact live card with the same metrics.
 - **Settings:** thresholds and highlight colors, visible metrics, widget position, refresh rate, critical notifications, theme, autostart and interface language.
@@ -74,6 +75,7 @@ Everything is saved automatically.
 - **Interface language:** compact `RU | EN` switch in the Settings title bar, always visible.
 - **Sensors:** detected hardware and sensor availability, with a warning when CPU temperature is unavailable.
 - **Taskbar:** show the widget, choose metrics (CPU, GPU, VRAM, RAM, CPU temperature, GPU temperature), position — “Auto”, “Left” (default), “Right”.
+- **Widget font:** any installed system font (list with an `Aa` preview) and text/widget height scale from 80 % to 130 % in 10 % steps. The widget recalculates its width and height for the chosen font.
 - **Thresholds & colors:** elevated and critical load (70 % and 90 % by default), elevated and critical temperature (75 °C and 88 °C), warning and critical colors.
 - **Update:** 1, 2, 3 or 5 seconds; charts cover the last minute.
 - **Notifications:** critical events — CPU or GPU overheating or VRAM usage above the critical threshold (at most once every 10 minutes).
@@ -114,6 +116,7 @@ powershell -NoProfile -File .\tests\Smoke.ps1
 ## Technical notes
 
 - The taskbar widget is a transparent child window of `Shell_TrayWnd`, so it stays above the taskbar and survives Explorer restarts.
+- Widget dimensions and spacing are computed from the selected font metrics and scale, so system fonts with different character widths are never clipped.
 - The Intel + NVIDIA fast path avoids heavy sensor polling: CPU load comes from `GetSystemTimes`, memory from `GlobalMemoryStatusEx`, CPU temperature from a single MSR read via PawnIO, and GPU/VRAM/temperature from NVML. Polling costs a few milliseconds per second.
 - LibreHardwareMonitor is opened only as a fallback for AMD, non-NVIDIA GPUs and older Intel CPUs.
 - UI: WPF (.NET 9), dark and light themes, acrylic popups, custom lightweight bar and sparkline controls.

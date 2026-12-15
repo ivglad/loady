@@ -28,6 +28,10 @@ public sealed class AppSettings
     public string ColorWarning { get; set; } = "";
     public string ColorCritical { get; set; } = "";
 
+    // Taskbar widget typography (system font family + 80..130% scale).
+    public string StripFontFamily { get; set; } = "Segoe UI";
+    public int StripFontScalePercent { get; set; } = 100;
+
     public bool CriticalNotifications { get; set; } = true;
     public bool StartWithWindows { get; set; } = true;
     public string Theme { get; set; } = "system"; // system | dark | light

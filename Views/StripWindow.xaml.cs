@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,19 +16,10 @@ public partial class StripWindow : UserControl
 {
     private enum StripMetric { CpuLoad, GpuLoad, Vram, Ram, CpuTemp, GpuTemp }
 
-    // Fixed taskbar layout: top row — CPU, RAM, CPU temperature;
-    // bottom row — GPU, VRAM, GPU temperature. Columns stay aligned when metrics are hidden.
-    private static readonly (StripMetric Metric, int Row, int Col)[] Slots =
-    [
-        (StripMetric.CpuLoad, 0, 0), (StripMetric.Ram, 0, 1), (StripMetric.CpuTemp, 0, 2),
-        (StripMetric.GpuLoad, 1, 0), (StripMetric.Vram, 1, 1), (StripMetric.GpuTemp, 1, 2)
-    ];
-
     private sealed class CellView
     {
         public StripMetric Metric;
-        public TextBlock Label = null!;
-        public TextBlock Value = null!;
+        public TextBlock Text = null!;
     }
 
     private sealed class TipTile
@@ -44,9 +36,23 @@ public partial class StripWindow : UserControl
     public event Action? RightClick;
     public event Action? LayoutChanged;
 
-    private const double CellWidth = 63;
-    private const double ColumnGap = 6;
-    private const int MaxColumns = 3;
+    // Grouped strip: [icon] CPU 9% 47° | RAM 45%  /  GPU 2% 37° | VRAM 15%.
+    // Each component is labelled once, values are larger than labels, and a thin divider
+    // separates the compute group from memory. Severity colors are the only color accents.
+    private const double BaseLabelSize = 9.5;
+    private const double BaseValueSize = 12.5;
+    private const double BaseRowHeight = 17.0;
+    private const double BaseRowGap = 1.0;
+    private const double BaseLabelGap = 6.0;
+    private const double BaseLoadTempGap = 5.0;
+    private const double BaseDividerGap = 7.0;
+    private const double BaseIconGap = 7.0;
+    private const double BaseVerticalPadding = 3.0;
+    private const double PadLeft = 8.0;
+    private const double PadRight = 9.0;
+    private const double IconSize = 16.0;
+    private const double MinStripHeight = 30.0;
+    private const double MaxStripHeight = 46.0;
 
     private static readonly SolidColorBrush IdleBrush = CreateIdleBrush();
     private readonly List<CellView> _cells = new();
@@ -57,9 +63,12 @@ public partial class StripWindow : UserControl
     private Brush _labelBrush = Brushes.LightGray;
     private Brush _hoverBrush = Brushes.Transparent;
     private Brush _dotBorderBrush = Brushes.Black;
+    private Brush _dividerBrush = Brushes.DimGray;
     private AppState? _state;
     private AppSettings? _settings;
     private string _layoutKey = "";
+    private FontFamily _stripFont = new("Segoe UI");
+    private double _stripScale = 1.0;
 
     private ToolTip? _tooltip;
     private bool _tooltipDirty = true;
@@ -99,6 +108,7 @@ public partial class StripWindow : UserControl
         _iconBrush = BrushOf(dark ? Colors.White : c("#FF1A1A1A"));
         _labelBrush = BrushOf(dark ? c("#99FFFFFF") : c("#99000000"));
         _hoverBrush = BrushOf(dark ? c("#17FFFFFF") : c("#0F000000"));
+        _dividerBrush = BrushOf(dark ? c("#21FFFFFF") : c("#26000000"));
         _dotBorderBrush = BrushOf(dark ? c("#FF232528") : c("#FFF3F3F3"));
         var dotGray = BrushOf(dark ? c("#FF9AA0A6") : c("#FF7A7A7A"));
 
@@ -109,6 +119,7 @@ public partial class StripWindow : UserControl
         _tooltipDirty = true;
         _tooltip = null;
         StripPill.ToolTip = null;
+        _layoutKey = "";
 
         if (_state != null && _settings != null) UpdateState(_state, _settings);
         else { _dotBrush = dotGray; ApplyDot(); }
@@ -121,30 +132,6 @@ public partial class StripWindow : UserControl
         UpdatePillBackground();
     }
 
-    private static List<StripMetric> VisibleMetrics(AppSettings settings)
-    {
-        var list = new List<StripMetric>(6);
-        if (settings.ShowCpu) list.Add(StripMetric.CpuLoad);
-        if (settings.ShowRam) list.Add(StripMetric.Ram);
-        if (settings.ShowCpuTemp) list.Add(StripMetric.CpuTemp);
-        if (settings.ShowGpu) list.Add(StripMetric.GpuLoad);
-        if (settings.ShowVram) list.Add(StripMetric.Vram);
-        if (settings.ShowGpuTemp) list.Add(StripMetric.GpuTemp);
-        if (list.Count == 0) list.Add(StripMetric.CpuLoad);
-        return list;
-    }
-
-    private static string LabelFor(StripMetric metric) => metric switch
-    {
-        StripMetric.CpuLoad => "CPU",
-        StripMetric.Ram => "RAM",
-        StripMetric.CpuTemp => "CPU",
-        StripMetric.GpuLoad => "GPU",
-        StripMetric.Vram => "VRAM",
-        StripMetric.GpuTemp => "GPU",
-        _ => ""
-    };
-
     private static double? ValueFor(StripMetric metric, SystemSnapshot s) => metric switch
     {
         StripMetric.CpuLoad => s.CpuLoad,
@@ -156,6 +143,18 @@ public partial class StripWindow : UserControl
         _ => null
     };
 
+    private static bool IsTemp(StripMetric metric) => metric is StripMetric.CpuTemp or StripMetric.GpuTemp;
+
+    private static string BuildLayoutKey(AppSettings s) =>
+        $"{(s.ShowCpu ? 1 : 0)}{(s.ShowGpu ? 1 : 0)}{(s.ShowVram ? 1 : 0)}{(s.ShowRam ? 1 : 0)}{(s.ShowCpuTemp ? 1 : 0)}{(s.ShowGpuTemp ? 1 : 0)}|{s.StripFontFamily}|{s.StripFontScalePercent}";
+
+    private static string DataText(StripMetric metric, SystemSnapshot s, bool ready)
+    {
+        bool isTemp = IsTemp(metric);
+        double? value = ValueFor(metric, s);
+        return isTemp ? MetricFormat.TemperatureShort(value, ready) : MetricFormat.Percent(value, ready);
+    }
+
     public void UpdateState(AppState state, AppSettings settings)
     {
         _state = state;
@@ -163,26 +162,20 @@ public partial class StripWindow : UserControl
         var snapshot = state.Snapshot;
         bool ready = snapshot.IsReady;
 
-        var metrics = VisibleMetrics(settings);
-        string key = string.Join(",", metrics);
+        string key = BuildLayoutKey(settings);
         if (key != _layoutKey)
         {
             _layoutKey = key;
-            BuildCells(metrics);
+            BuildLayout(settings);
         }
 
         foreach (var cell in _cells)
         {
             double? value = ValueFor(cell.Metric, snapshot);
-            bool isTemp = cell.Metric is StripMetric.CpuTemp or StripMetric.GpuTemp;
-            cell.Value.Text = isTemp ? MetricFormat.TemperatureShort(value, ready) : MetricFormat.Percent(value, ready);
+            bool isTemp = IsTemp(cell.Metric);
+            cell.Text.Text = isTemp ? MetricFormat.TemperatureShort(value, ready) : MetricFormat.Percent(value, ready);
             string severity = isTemp ? MetricFormat.TempSeverity(value, settings) : MetricFormat.LoadSeverity(value, settings);
-            cell.Value.Foreground = cell.Metric == StripMetric.Vram && severity == "normal"
-                ? MetricColors.Brush(settings, "accent", _isDark)
-                : MetricColors.Brush(settings, severity, _isDark);
-            cell.Label.Foreground = cell.Metric == StripMetric.Vram
-                ? MetricColors.Brush(settings, "accent", _isDark)
-                : _labelBrush;
+            cell.Text.Foreground = MetricColors.Brush(settings, severity, _isDark);
         }
 
         UpdateDot(snapshot, settings);
@@ -196,80 +189,207 @@ public partial class StripWindow : UserControl
         UpdateTooltip(state, settings);
     }
 
-    private void BuildCells(List<StripMetric> visible)
+    private double MeasureText(string text, double fontSize, FontWeight weight)
     {
+        var tb = new TextBlock
+        {
+            Text = text,
+            FontFamily = _stripFont,
+            FontSize = fontSize,
+            FontWeight = weight,
+            FontStretch = FontStretches.Normal,
+            FontStyle = FontStyles.Normal
+        };
+        tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(tb.DesiredSize.Width) + 1;
+    }
+
+    private void BuildLayout(AppSettings settings)
+    {
+        double oldWidth = Width;
+        double oldHeight = Height;
+
+        _stripScale = Math.Clamp(settings.StripFontScalePercent, 80, 130) / 100.0;
+        double scale = _stripScale;
+        try { _stripFont = new FontFamily(string.IsNullOrWhiteSpace(settings.StripFontFamily) ? "Segoe UI" : settings.StripFontFamily); }
+        catch { _stripFont = new FontFamily("Segoe UI"); }
+
+        bool showCpu = settings.ShowCpu, showGpu = settings.ShowGpu;
+        bool showRam = settings.ShowRam, showVram = settings.ShowVram;
+        bool showCpuTemp = settings.ShowCpuTemp, showGpuTemp = settings.ShowGpuTemp;
+        if (!(showCpu || showGpu || showRam || showVram || showCpuTemp || showGpuTemp)) showCpu = true;
+
+        bool topCompute = showCpu || showCpuTemp;
+        bool bottomCompute = showGpu || showGpuTemp;
+        bool topRow = topCompute || showRam;
+        bool bottomRow = bottomCompute || showVram;
+        bool hasCompute = topCompute || bottomCompute;
+        bool hasMemory = showRam || showVram;
+        bool hasLoadCol = showCpu || showGpu;
+        bool hasTempCol = showCpuTemp || showGpuTemp;
+        bool hasMemoryValueCol = hasMemory;
+
+        double labelSize = BaseLabelSize * scale;
+        double valueSize = BaseValueSize * scale;
+        double rowHeight = BaseRowHeight * scale;
+        double rowGap = Math.Max(1.0, BaseRowGap * scale);
+        double labelGap = BaseLabelGap * scale;
+        double loadTempGap = BaseLoadTempGap * scale;
+        double dividerGap = BaseDividerGap * scale;
+        double verticalPad = BaseVerticalPadding * scale;
+        double stripHeight = Math.Clamp(Math.Round(2 * rowHeight + rowGap + 2 * verticalPad), MinStripHeight, MaxStripHeight);
+
+        double compLabelWidth = 0;
+        if (topCompute) compLabelWidth = Math.Max(compLabelWidth, MeasureText("CPU", labelSize, FontWeights.Medium));
+        if (bottomCompute) compLabelWidth = Math.Max(compLabelWidth, MeasureText("GPU", labelSize, FontWeights.Medium));
+        double loadWidth = hasLoadCol ? MeasureText("100%", valueSize, FontWeights.SemiBold) : 0;
+        double tempWidth = hasTempCol ? MeasureText("100°", valueSize, FontWeights.SemiBold) : 0;
+        double memLabelWidth = 0;
+        if (showRam) memLabelWidth = Math.Max(memLabelWidth, MeasureText("RAM", labelSize, FontWeights.Medium));
+        if (showVram) memLabelWidth = Math.Max(memLabelWidth, MeasureText("VRAM", labelSize, FontWeights.Medium));
+        double memValueWidth = hasMemoryValueCol ? loadWidth : 0;
+
+        // Column plan: compute label, load, temp, divider, memory label, memory value.
         CellsGrid.Children.Clear();
         CellsGrid.ColumnDefinitions.Clear();
         CellsGrid.RowDefinitions.Clear();
         _cells.Clear();
 
-        var slots = Slots.Where(slot => visible.Contains(slot.Metric)).ToList();
-        if (slots.Count == 0) slots.Add(Slots[0]);
-
-        bool[] colUsed = new bool[3];
-        bool topUsed = false, bottomUsed = false;
-        foreach (var slot in slots)
+        int col = 0;
+        int compLabelCol = -1, loadCol = -1, tempCol = -1, dividerCol = -1, memLabelCol = -1, memValueCol = -1;
+        void AddCol(double width)
         {
-            colUsed[slot.Col] = true;
-            if (slot.Row == 0) topUsed = true; else bottomUsed = true;
+            CellsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
-        int[] colIndex = [-1, -1, -1];
-        int activeCols = 0;
-        for (int c = 0; c < 3; c++)
-            if (colUsed[c]) colIndex[c] = activeCols++;
-        int rows = (topUsed ? 1 : 0) + (bottomUsed ? 1 : 0);
-
-        for (int c = 0; c < activeCols; c++)
-            CellsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(CellWidth + (c < activeCols - 1 ? ColumnGap : 0)) });
-        for (int r = 0; r < rows; r++)
-            CellsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-        foreach (var slot in slots)
+        if (hasCompute)
         {
-            int col = colIndex[slot.Col];
-            int row = rows == 1 ? 0 : slot.Row;
-            var cell = new Grid
-            {
-                Width = CellWidth,
-                Height = 14,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = rows == 1 ? new Thickness(0) : (slot.Row == 0 ? new Thickness(0, 0, 0, 1) : new Thickness(0, 1, 0, 0))
-            };
-            cell.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            cell.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            compLabelCol = col; AddCol(compLabelWidth); col++;
+            AddCol(labelGap); col++;
+            if (hasLoadCol) { loadCol = col; AddCol(loadWidth); col++; }
+            if (hasLoadCol && hasTempCol) { AddCol(loadTempGap); col++; }
+            if (hasTempCol) { tempCol = col; AddCol(tempWidth); col++; }
+        }
+        if (hasCompute && hasMemory)
+        {
+            AddCol(dividerGap); col++;
+            dividerCol = col; AddCol(1); col++;
+            AddCol(dividerGap); col++;
+        }
+        if (hasMemory)
+        {
+            memLabelCol = col; AddCol(memLabelWidth); col++;
+            AddCol(labelGap); col++;
+            memValueCol = col; AddCol(memValueWidth); col++;
+        }
 
-            var label = new TextBlock
+        int topIndex = 0, bottomIndex = 0;
+        if (topRow && bottomRow)
+        {
+            CellsGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(rowHeight) });
+            CellsGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(rowGap) });
+            CellsGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(rowHeight) });
+            bottomIndex = 2;
+        }
+        else
+        {
+            CellsGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(rowHeight) });
+        }
+
+        void AddLabel(string text, int column, bool bottom)
+        {
+            if (column < 0) return;
+            var tb = new TextBlock
             {
-                Text = LabelFor(slot.Metric),
-                FontSize = 9.5,
+                Text = text,
+                FontFamily = _stripFont,
+                FontSize = labelSize,
                 FontWeight = FontWeights.Medium,
-                VerticalAlignment = VerticalAlignment.Center
+                Foreground = _labelBrush,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                TextAlignment = TextAlignment.Left
             };
-            var value = new TextBlock
-            {
-                FontSize = 11.5,
-                FontWeight = FontWeights.SemiBold,
-                TextAlignment = TextAlignment.Right,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            Grid.SetColumn(value, 1);
-            cell.Children.Add(label);
-            cell.Children.Add(value);
-            Grid.SetColumn(cell, col);
-            Grid.SetRow(cell, row);
-            CellsGrid.Children.Add(cell);
-            _cells.Add(new CellView { Metric = slot.Metric, Label = label, Value = value });
+            Grid.SetColumn(tb, column);
+            Grid.SetRow(tb, bottom ? bottomIndex : topIndex);
+            CellsGrid.Children.Add(tb);
         }
 
-        double cellsWidth = activeCols * CellWidth + (activeCols - 1) * ColumnGap;
-        double newWidth = 40 + cellsWidth;
-        if (Math.Abs(Width - newWidth) > 0.1)
+        void AddValue(StripMetric metric, int column, bool bottom)
         {
-            Width = newWidth;
-            LayoutChanged?.Invoke();
+            if (column < 0) return;
+            var tb = new TextBlock
+            {
+                FontFamily = _stripFont,
+                FontSize = valueSize,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                TextAlignment = TextAlignment.Right
+            };
+            Grid.SetColumn(tb, column);
+            Grid.SetRow(tb, bottom ? bottomIndex : topIndex);
+            CellsGrid.Children.Add(tb);
+            _cells.Add(new CellView { Metric = metric, Text = tb });
         }
+
+        // Compute group: one label per component, load and temperature side by side.
+        if (hasCompute)
+        {
+            if (topCompute) AddLabel("CPU", compLabelCol, false);
+            if (bottomCompute) AddLabel("GPU", compLabelCol, true);
+            if (loadCol >= 0)
+            {
+                if (showCpu) AddValue(StripMetric.CpuLoad, loadCol, false);
+                if (showGpu) AddValue(StripMetric.GpuLoad, loadCol, true);
+            }
+            if (tempCol >= 0)
+            {
+                if (showCpuTemp) AddValue(StripMetric.CpuTemp, tempCol, false);
+                if (showGpuTemp) AddValue(StripMetric.GpuTemp, tempCol, true);
+            }
+        }
+
+        // Memory group: RAM / VRAM rows aligned with CPU / GPU rows.
+        if (hasMemory)
+        {
+            if (showRam) AddLabel("RAM", memLabelCol, false);
+            if (showVram) AddLabel("VRAM", memLabelCol, true);
+            if (showRam) AddValue(StripMetric.Ram, memValueCol, false);
+            if (showVram) AddValue(StripMetric.Vram, memValueCol, true);
+        }
+
+        if (dividerCol >= 0)
+        {
+            double contentHeight = topRow && bottomRow ? 2 * rowHeight + rowGap : rowHeight;
+            var divider = new Border
+            {
+                Width = 1,
+                Height = Math.Round(contentHeight * 0.74),
+                Background = _dividerBrush,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            Grid.SetColumn(divider, dividerCol);
+            Grid.SetRow(divider, 0);
+            Grid.SetRowSpan(divider, topRow && bottomRow ? 3 : 1);
+            CellsGrid.Children.Add(divider);
+        }
+
+        double iconGap = BaseIconGap * scale;
+        CellsGrid.Margin = new Thickness(iconGap, 0, 0, 0);
+        CellsGrid.VerticalAlignment = VerticalAlignment.Center;
+
+        double cellsWidth = CellsGrid.ColumnDefinitions.Sum(c => c.Width.Value);
+        double newWidth = Math.Round(PadLeft + IconSize + iconGap + cellsWidth + PadRight);
+
+        Height = stripHeight;
+        RootGrid.Height = stripHeight;
+        StripPill.Height = stripHeight;
+        Width = newWidth;
+
+        if (Math.Abs(oldWidth - newWidth) > 0.1 || Math.Abs(oldHeight - stripHeight) > 0.1)
+            LayoutChanged?.Invoke();
     }
 
     /// <summary>Rebuilds localized hover-card text after the interface language changes.</summary>
@@ -322,7 +442,6 @@ public partial class StripWindow : UserControl
         Color footerColor = dark ? HexColor("#FF8F8F8F") : HexColor("#FF6E6E6E");
         Color captionColor = dark ? HexColor("#FF9B9B9B") : HexColor("#FF6E6E6E");
         Color trackColor = dark ? HexColor("#1AFFFFFF") : HexColor("#16000000");
-        var accentColor = MetricColors.Resolve(new AppSettings(), "accent", dark);
 
         var root = new StackPanel();
 
@@ -360,15 +479,15 @@ public partial class StripWindow : UserControl
         tiles.RowDefinitions.Add(new RowDefinition { Height = new GridLength(8) });
         tiles.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        (TipTile Tile, Border Border) CreateTile(string title, string caption, bool accentTitle)
+        (TipTile Tile, Border Border) CreateTile(string title, string caption)
         {
             var tile = new TipTile();
             var stack = new StackPanel();
-            var top = new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(accentTitle ? accentColor : titleColor) };
+            var top = new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor) };
             stack.Children.Add(top);
-            tile.Percent = new TextBlock { FontSize = 21, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(accentTitle ? accentColor : titleColor), Margin = new Thickness(0, 2, 0, 5) };
+            tile.Percent = new TextBlock { FontSize = 21, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor), Margin = new Thickness(0, 2, 0, 5) };
             stack.Children.Add(tile.Percent);
-            tile.Bar = new MeterBar { Height = 4, Track = BrushOf(trackColor), Fill = BrushOf(accentTitle ? accentColor : titleColor), IsHitTestVisible = false };
+            tile.Bar = new MeterBar { Height = 4, Track = BrushOf(trackColor), Fill = BrushOf(titleColor), IsHitTestVisible = false };
             stack.Children.Add(tile.Bar);
             tile.Caption = new TextBlock { Text = caption, FontSize = 10.5, Foreground = BrushOf(captionColor), Margin = new Thickness(0, 5, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             stack.Children.Add(tile.Caption);
@@ -380,14 +499,15 @@ public partial class StripWindow : UserControl
             return (tile, tileBorder);
         }
 
-        TipTile MakeMetricTile(string title, string caption, bool accentTitle, int col, int row, out TextBlock headerAux, out Border tileBorder)
+        TipTile MakeMetricTile(string title, int col, int row, out TextBlock headerAux)
         {
-            var (tile, b) = CreateTile(title, caption, accentTitle);
+            var (tile, b) = CreateTile(title, "");
             var headerGrid = new Grid();
             headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var titleBlock = ((StackPanel)b.Child!).Children[0] as TextBlock;
-            ((StackPanel)b.Child!).Children.RemoveAt(0);
+            var stack = (StackPanel)b.Child!;
+            var titleBlock = (TextBlock)stack.Children[0];
+            stack.Children.RemoveAt(0);
             headerGrid.Children.Add(titleBlock);
             headerAux = new TextBlock
             {
@@ -396,31 +516,30 @@ public partial class StripWindow : UserControl
             };
             Grid.SetColumn(headerAux, 1);
             headerGrid.Children.Add(headerAux);
-            ((StackPanel)b.Child!).Children.Insert(0, headerGrid);
+            stack.Children.Insert(0, headerGrid);
             Grid.SetColumn(b, col);
             Grid.SetRow(b, row);
             tiles.Children.Add(b);
-            tileBorder = b;
             return tile;
         }
 
-        var cpuTile = MakeMetricTile("CPU", "", false, 0, 0, out _ttCpuAux, out _);
+        var cpuTile = MakeMetricTile("CPU", 0, 0, out _ttCpuAux);
         _ttCpuPercent = cpuTile.Percent;
         _ttCpuCaption = cpuTile.Caption;
         _ttCpuBar = cpuTile.Bar;
 
-        var gpuTile = MakeMetricTile("GPU", "", false, 2, 0, out _ttGpuAux, out _);
+        var gpuTile = MakeMetricTile("GPU", 2, 0, out _ttGpuAux);
         _ttGpuPercent = gpuTile.Percent;
         _ttGpuCaption = gpuTile.Caption;
         _ttGpuBar = gpuTile.Bar;
 
-        var vramTile = MakeMetricTile("VRAM", "", true, 0, 2, out var vramAux, out _);
+        var vramTile = MakeMetricTile("VRAM", 0, 2, out var vramAux);
         vramAux.Visibility = Visibility.Collapsed;
         _ttVramPercent = vramTile.Percent;
         _ttVramCaption = vramTile.Caption;
         _ttVramBar = vramTile.Bar;
 
-        var ramTile = MakeMetricTile("RAM", "", false, 2, 2, out var ramAux, out _);
+        var ramTile = MakeMetricTile("RAM", 2, 2, out var ramAux);
         ramAux.Visibility = Visibility.Collapsed;
         _ttRamPercent = ramTile.Percent;
         _ttRamCaption = ramTile.Caption;
@@ -457,12 +576,11 @@ public partial class StripWindow : UserControl
         _ttTitle.Text = string.IsNullOrWhiteSpace(settings.AppName) ? "Loady" : settings.AppName.Trim();
         _ttUpdated!.Text = ready ? Loc.Format("Tooltip_Updated", s.UpdatedAt.ToString("HH:mm:ss")) : Loc.T("Tooltip_NoData");
 
-        void SetPercent(TextBlock? percent, MeterBar? bar, double? value, bool accentNormal)
+        void SetPercent(TextBlock? percent, MeterBar? bar, double? value)
         {
             if (percent == null || bar == null) return;
             string sev = MetricFormat.LoadSeverity(value, settings);
-            var color = MetricColors.Resolve(settings, accentNormal && sev == "normal" ? "accent" : sev, _isDark);
-            var brush = BrushOf(color);
+            var brush = BrushOf(MetricColors.Resolve(settings, sev, _isDark));
             percent.Text = MetricFormat.Percent(value, ready);
             percent.Foreground = brush;
             bar.Fill = brush;
@@ -477,7 +595,7 @@ public partial class StripWindow : UserControl
             aux.Foreground = BrushOf(MetricColors.Resolve(settings, sev, _isDark));
         }
 
-        SetPercent(_ttCpuPercent, _ttCpuBar, s.CpuLoad, false);
+        SetPercent(_ttCpuPercent, _ttCpuBar, s.CpuLoad);
         SetTemp(_ttCpuAux, s.CpuTemp);
         if (_ttCpuCaption != null)
         {
@@ -487,7 +605,7 @@ public partial class StripWindow : UserControl
             _ttCpuCaption.Text = ready ? string.Join(" · ", bits) : "";
         }
 
-        SetPercent(_ttGpuPercent, _ttGpuBar, s.GpuLoad, false);
+        SetPercent(_ttGpuPercent, _ttGpuBar, s.GpuLoad);
         SetTemp(_ttGpuAux, s.GpuTemp);
         if (_ttGpuCaption != null)
         {
@@ -505,10 +623,10 @@ public partial class StripWindow : UserControl
             _ttGpuCaption.Text = string.Join(" · ", bits);
         }
 
-        SetPercent(_ttVramPercent, _ttVramBar, s.VramPercent, true);
+        SetPercent(_ttVramPercent, _ttVramBar, s.VramPercent);
         if (_ttVramCaption != null) _ttVramCaption.Text = ready ? MetricFormat.UsedOfTotal(s.VramUsedGb, s.VramTotalGb) : Loc.T("WaitingData");
 
-        SetPercent(_ttRamPercent, _ttRamBar, s.RamPercent, false);
+        SetPercent(_ttRamPercent, _ttRamBar, s.RamPercent);
         if (_ttRamCaption != null) _ttRamCaption.Text = ready ? MetricFormat.UsedOfTotal(s.RamUsedGb, s.RamTotalGb) : Loc.T("WaitingData");
     }
 
@@ -633,7 +751,7 @@ public partial class StripWindow : UserControl
 
         if (message is WM_LBUTTONUP or WM_RBUTTONUP && _host?.CompositionTarget is { } target)
         {
-            var point = new Point((short)lParam.ToInt64(), (short)(lParam.ToInt64() >> 16));
+            var point = new Point((short)lParam.ToInt64(), (short)((long)lParam >> 16));
             var local = target.TransformFromDevice.Transform(point);
             if (StripPill.InputHitTest(TranslatePoint(local, StripPill)) != null)
             {

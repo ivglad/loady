@@ -65,6 +65,11 @@ public sealed class SettingsStore
 
         s.ColorWarning = NormalizeHex(s.ColorWarning);
         s.ColorCritical = NormalizeHex(s.ColorCritical);
+        if (string.IsNullOrWhiteSpace(s.StripFontFamily)) s.StripFontFamily = "Segoe UI";
+        s.StripFontFamily = s.StripFontFamily.Replace("\r", " ").Replace("\n", " ").Trim();
+        if (s.StripFontFamily.Length > 100) s.StripFontFamily = s.StripFontFamily[..100].Trim();
+        if (s.StripFontScalePercent == 0) s.StripFontScalePercent = 100;
+        s.StripFontScalePercent = Math.Clamp((int)Math.Round(s.StripFontScalePercent / 10.0) * 10, 80, 130);
         if (!s.HasAnyStripMetric) s.ShowCpu = true;
         return s;
     }

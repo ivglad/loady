@@ -105,15 +105,15 @@ public static class ScreenshotRenderer
         var strip = new StripWindow();
         strip.ApplyTheme(true);
         strip.UpdateState(state, settings);
-        strip.Width = 241;
-        strip.Height = 52;
+        double stripWidth = strip.Width;
         strip.HorizontalAlignment = HorizontalAlignment.Left;
         strip.VerticalAlignment = VerticalAlignment.Center;
         strip.Margin = new Thickness(4, 0, 0, 0);
 
-        var host = new Grid { Width = 251, Height = 52, Background = TaskbarBackground() };
+        double hostWidth = stripWidth + 8;
+        var host = new Grid { Width = hostWidth, Height = 52, Background = TaskbarBackground() };
         host.Children.Add(strip);
-        Render(host, 251, 52, 2.0, path);
+        Render(host, hostWidth, 52, 2.0, path);
     }
 
     private static void RenderFlyout(AppState state, bool dark, string language, string path)

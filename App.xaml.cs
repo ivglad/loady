@@ -556,18 +556,18 @@ public partial class App : Application
         if (change.HasFlag(SettingsChange.Refresh) || change.HasFlag(SettingsChange.Palette) ||
             change.HasFlag(SettingsChange.Title) || change.HasFlag(SettingsChange.Metrics) ||
             change.HasFlag(SettingsChange.Strip) || change.HasFlag(SettingsChange.Thresholds) ||
-            change.HasFlag(SettingsChange.Notifications))
+            change.HasFlag(SettingsChange.Notifications) || change.HasFlag(SettingsChange.Font))
         {
             RefreshViews();
         }
 
-        if (change.HasFlag(SettingsChange.Strip))
+        if (change.HasFlag(SettingsChange.Strip) || change.HasFlag(SettingsChange.Font))
         {
             if (_settings.ShowTaskbarStrip)
             {
                 UpdateStripPosition();
             }
-            else
+            else if (change.HasFlag(SettingsChange.Strip))
             {
                 _strip?.Hide();
                 _flyout?.Hide();

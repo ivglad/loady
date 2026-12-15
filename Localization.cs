@@ -104,8 +104,8 @@ public sealed class Localization : INotifyPropertyChanged
         ["Row_ShowStripTitle"] = ("Показывать блок в панели задач", "Show widget in the taskbar"),
         ["Row_ShowStripDesc"] = ("Компактный блок с показателями слева в панели задач", "Compact metrics widget on the left side of the taskbar"),
         ["Row_MetricsTitle"] = ("Показатели в блоке", "Widget metrics"),
-        ["Row_MetricsDesc"] = ("Верхняя строка: CPU, RAM и температура CPU. Нижняя: GPU, VRAM и температура GPU. Минимум один показатель.",
-            "Top row: CPU, RAM and CPU temperature. Bottom row: GPU, VRAM and GPU temperature. At least one metric."),
+        ["Row_MetricsDesc"] = ("Слева CPU и GPU: нагрузка и температура. Справа RAM и VRAM. Каждый показатель подписан один раз.",
+            "Left: CPU and GPU with load and temperature. Right: RAM and VRAM. Each metric is labelled once."),
         ["Tip_ChipCpu"] = ("Загрузка процессора", "CPU load"),
         ["Tip_ChipGpu"] = ("Загрузка видеокарты", "GPU load"),
         ["Tip_ChipVram"] = ("Заполнение видеопамяти", "VRAM usage"),
@@ -118,6 +118,15 @@ public sealed class Localization : INotifyPropertyChanged
         ["Pos_Auto"] = ("Авто", "Auto"),
         ["Pos_Left"] = ("Слева", "Left"),
         ["Pos_Right"] = ("Справа", "Right"),
+
+        // Settings: widget typography
+        ["Sec_WidgetFont"] = ("Шрифт блока", "Widget font"),
+        ["Row_FontTitle"] = ("Шрифт", "Font"),
+        ["Row_FontDesc"] = ("Установленный в системе шрифт для блока в панели задач", "Installed system font for the taskbar widget"),
+        ["Row_FontSizeTitle"] = ("Размер шрифта", "Font size"),
+        ["Row_FontSizeDesc"] = ("Масштаб текста и высоты блока: 80–130 %", "Text and widget height scale: 80–130 %"),
+        ["Tip_FontSmaller"] = ("Уменьшить шрифт", "Decrease font size"),
+        ["Tip_FontLarger"] = ("Увеличить шрифт", "Increase font size"),
 
         // Settings: thresholds & colors
         ["Sec_Thresholds"] = ("Пороги и цвета", "Thresholds & colors"),
