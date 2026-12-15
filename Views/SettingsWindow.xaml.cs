@@ -26,24 +26,17 @@ public enum SettingsChange
     Font = 1024
 }
 
-public sealed class FontOption
-{
-    public string Name { get; }
-    public FontFamily Family { get; }
-
-    public FontOption(string name, FontFamily family)
-    {
-        Name = name;
-        Family = family;
-    }
-
-    public override string ToString() => Name;
-}
-
 public partial class SettingsWindow : Window
 {
+    private sealed class FontChoice
+    {
+        public string Name { get; init; } = "";
+        public string Value { get; init; } = "";
+        public override string ToString() => Name;
+    }
+
     private readonly AppSettings _settings;
-    private readonly List<FontOption> _fonts = new();
+    private FontChoice? _defaultFontChoice;
     private bool _loading;
     private bool _updatingChips;
     private bool _isDark = true;
@@ -60,32 +53,13 @@ public partial class SettingsWindow : Window
         _settings = settings;
         _isDark = isDark;
         SourceInitialized += (_, _) => WindowEffects.ApplyBackdrop(this, isDark, BackdropKind.Acrylic);
-        LoadFonts();
         LoadFromSettings();
         UpdateStatus(state, settings);
     }
 
-    private void LoadFonts()
+    public void ApplyFontSettings()
     {
-        _fonts.Clear();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            foreach (var family in Fonts.SystemFontFamilies)
-            {
-                var name = family.Source;
-                if (string.IsNullOrWhiteSpace(name) || name.StartsWith('@') || name.Contains('#')) continue;
-                if (!seen.Add(name)) continue;
-                _fonts.Add(new FontOption(name, family));
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Failed to enumerate system fonts", ex);
-        }
-        _fonts.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-        if (_fonts.Count == 0)
-            _fonts.Add(new FontOption("Segoe UI", new FontFamily("Segoe UI")));
+        UpdateFontSizeControls();
     }
 
     public void ApplyTheme(bool dark)
@@ -121,14 +95,8 @@ public partial class SettingsWindow : Window
         SetRadio("theme", _settings.Theme);
         SetRadio("lang", _settings.Language);
 
-        if (!_fonts.Any(f => string.Equals(f.Name, _settings.StripFontFamily, StringComparison.OrdinalIgnoreCase)))
-        {
-            _fonts.Insert(0, new FontOption(_settings.StripFontFamily, new FontFamily(_settings.StripFontFamily)));
-        }
-        FontBox.ItemsSource = null;
-        FontBox.ItemsSource = _fonts;
-        FontBox.SelectedItem = _fonts.FirstOrDefault(f => string.Equals(f.Name, _settings.StripFontFamily, StringComparison.OrdinalIgnoreCase));
-        UpdateFontSizeUi();
+        LoadFontChoices();
+        UpdateFontSizeControls();
 
         int idx = Array.IndexOf(AppSettings.RefreshOptions, _settings.RefreshIntervalSeconds);
         if (idx < 0) idx = 0;
@@ -138,41 +106,60 @@ public partial class SettingsWindow : Window
         _loading = false;
     }
 
-    private void UpdateFontSizeUi()
+    private void LoadFontChoices()
     {
-        int percent = Math.Clamp(_settings.StripFontScalePercent, 80, 130);
-        FontSizeValueText.Text = $"{percent}%";
-        FontSmallerButton.IsEnabled = percent > 80;
-        FontLargerButton.IsEnabled = percent < 130;
+        FontBox.Items.Clear();
+        _defaultFontChoice = new FontChoice { Name = Loc.T("Font_Default"), Value = "" };
+        FontBox.Items.Add(_defaultFontChoice);
+        foreach (var family in UiFont.InstalledFamilies)
+            FontBox.Items.Add(new FontChoice { Name = family, Value = family });
+
+        FontChoice selected = _defaultFontChoice;
+        var current = UiFont.NormalizeFamilyName(_settings.FontFamily);
+        if (!string.IsNullOrEmpty(current))
+        {
+            selected = FontBox.Items.OfType<FontChoice>()
+                .FirstOrDefault(c => string.Equals(c.Value, current, StringComparison.OrdinalIgnoreCase)) ?? _defaultFontChoice;
+        }
+        FontBox.SelectedItem = selected;
+    }
+
+    private void UpdateFontSizeControls()
+    {
+        if (FontSizeText == null) return;
+        int percent = UiFont.NormalizePercent(_settings.FontSizePercent);
+        FontSizeText.Text = $"{percent}%";
+        FontDecreaseButton.IsEnabled = percent > UiFont.MinPercent;
+        FontIncreaseButton.IsEnabled = percent < UiFont.MaxPercent;
     }
 
     private void FontBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loading) return;
-        if (FontBox.SelectedItem is not FontOption option) return;
-        if (string.Equals(option.Name, _settings.StripFontFamily, StringComparison.Ordinal)) return;
-        _settings.StripFontFamily = option.Name;
+        if (_loading || FontBox.SelectedItem is not FontChoice choice) return;
+        if (string.Equals(_settings.FontFamily ?? "", choice.Value, StringComparison.Ordinal)) return;
+        _settings.FontFamily = choice.Value;
         Changed?.Invoke(SettingsChange.Font);
     }
 
-    private void FontSmaller_Click(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        int next = Math.Max(80, _settings.StripFontScalePercent - 10);
-        if (next == _settings.StripFontScalePercent) return;
-        _settings.StripFontScalePercent = next;
-        UpdateFontSizeUi();
-        Changed?.Invoke(SettingsChange.Font);
-    }
+    private void FontDecrease_Click(object sender, RoutedEventArgs e) => ChangeFontSize(-UiFont.StepPercent);
+    private void FontIncrease_Click(object sender, RoutedEventArgs e) => ChangeFontSize(UiFont.StepPercent);
 
-    private void FontLarger_Click(object sender, RoutedEventArgs e)
+    private void ChangeFontSize(int delta)
     {
         if (_loading) return;
-        int next = Math.Min(130, _settings.StripFontScalePercent + 10);
-        if (next == _settings.StripFontScalePercent) return;
-        _settings.StripFontScalePercent = next;
-        UpdateFontSizeUi();
-        Changed?.Invoke(SettingsChange.Font);
+        int current = UiFont.NormalizePercent(_settings.FontSizePercent);
+        int next = Math.Clamp(current + delta, UiFont.MinPercent, UiFont.MaxPercent);
+        _settings.FontSizePercent = current;
+        if (next != current)
+        {
+            _settings.FontSizePercent = next;
+            UpdateFontSizeControls();
+            Changed?.Invoke(SettingsChange.Font);
+        }
+        else
+        {
+            UpdateFontSizeControls();
+        }
     }
 
     private void UpdateRangeAndSwatches()
@@ -323,9 +310,10 @@ public partial class SettingsWindow : Window
         Title = Loc.T("Settings_TitleBar") + " " + _settings.AppName;
         _loading = true;
         RefreshValueText.Text = Localization.Instance.Interval(_settings.RefreshIntervalSeconds);
+        LoadFontChoices();
+        UpdateFontSizeControls();
         _loading = false;
         UpdateRangeAndSwatches();
-        UpdateFontSizeUi();
         if (_lastState != null) UpdateStatus(_lastState, _settings);
     }
 

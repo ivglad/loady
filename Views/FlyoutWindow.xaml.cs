@@ -19,6 +19,7 @@ public partial class FlyoutWindow : Window
     public event Action? TaskManagerRequested;
     public event Action? VisibilityChanged;
 
+    private const double BaseWidth = 428;
     private Rect _anchorPx;
     private bool _rightAligned;
     private bool _hasAnchor;
@@ -28,9 +29,7 @@ public partial class FlyoutWindow : Window
     {
         InitializeComponent();
         DataContext = ViewModel;
-        double workHeight = SystemParameters.WorkArea.Height;
-        MaxHeight = Math.Max(420, workHeight - 20);
-        BodyScroll.MaxHeight = Math.Max(260, workHeight - 250);
+        ApplyFontSettings();
 
         SourceInitialized += (_, _) =>
         {
@@ -69,6 +68,18 @@ public partial class FlyoutWindow : Window
     {
         IsDark = dark;
         WindowEffects.ApplyBackdrop(this, dark, BackdropKind.Acrylic);
+    }
+
+    /// <summary>Scales the flyout width together with the UI font so labels keep their room.</summary>
+    public void ApplyFontSettings()
+    {
+        double width = Math.Round(BaseWidth * UiFont.Scale);
+        if (Math.Abs(Width - width) > 0.5) Width = width;
+        double workHeight = SystemParameters.WorkArea.Height;
+        MaxHeight = Math.Max(420, workHeight - 20);
+        if (BodyScroll != null)
+            BodyScroll.MaxHeight = Math.Max(240, Math.Min(UiFont.Size(560), workHeight - UiFont.Size(190)));
+        if (IsVisible) Reposition();
     }
 
     public void WarmUp()

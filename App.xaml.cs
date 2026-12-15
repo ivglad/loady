@@ -114,6 +114,7 @@ public partial class App : Application
         Log.Info("Starting Loady");
 
         _settings = _store.Load();
+        UiFont.Apply(_settings);
         Localization.Instance.SetLanguage(_settings.Language);
         _history.SetCapacity(_settings.RefreshIntervalSeconds);
         _theme = new ThemeManager();
@@ -552,11 +553,16 @@ public partial class App : Application
             _strip?.RefreshLanguage();
             RefreshViews();
         }
+        if (change.HasFlag(SettingsChange.Font))
+        {
+            UiFont.Apply(_settings);
+            RefreshAppearance();
+        }
 
         if (change.HasFlag(SettingsChange.Refresh) || change.HasFlag(SettingsChange.Palette) ||
             change.HasFlag(SettingsChange.Title) || change.HasFlag(SettingsChange.Metrics) ||
             change.HasFlag(SettingsChange.Strip) || change.HasFlag(SettingsChange.Thresholds) ||
-            change.HasFlag(SettingsChange.Notifications) || change.HasFlag(SettingsChange.Font))
+            change.HasFlag(SettingsChange.Notifications))
         {
             RefreshViews();
         }
@@ -573,6 +579,15 @@ public partial class App : Application
                 _flyout?.Hide();
             }
         }
+    }
+
+    private void RefreshAppearance()
+    {
+        _settingsWindow?.ApplyFontSettings();
+        _flyout?.ApplyFontSettings();
+        _strip?.UpdateState(_state, _settings);
+        _tray.Update(_state, _settings, _theme.SystemDark);
+        if (_settings.ShowTaskbarStrip) UpdateStripPosition();
     }
 
     private void ExitApp()

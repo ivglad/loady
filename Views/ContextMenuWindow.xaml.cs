@@ -13,9 +13,12 @@ public partial class ContextMenuWindow : Window
     public event Action? StartupToggleRequested;
     public event Action? QuitRequested;
 
+    private const double BaseWidth = 248;
+
     public ContextMenuWindow(string appName, string headerSub, bool startupEnabled, bool isDark)
     {
         InitializeComponent();
+        Width = Math.Round(BaseWidth * UiFont.Scale);
         TitleText.Text = appName;
         Title = appName;
         HeaderSub.Text = headerSub;

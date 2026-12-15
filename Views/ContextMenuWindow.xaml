@@ -6,7 +6,7 @@
         Width="248" SizeToContent="Height"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
         ShowActivated="True" Background="Transparent"
-        FontFamily="Segoe UI Variable, Segoe UI" UseLayoutRounding="True"
+        FontFamily="{DynamicResource AppFontFamily}" UseLayoutRounding="True"
         PreviewKeyDown="Window_PreviewKeyDown">
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="-1" CornerRadius="0" UseAeroCaptionButtons="False"/>
@@ -36,7 +36,7 @@
     </Style>
     <Style x:Key="MenuGlyph" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
-      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontSize" Value="{DynamicResource AppFontSize14}"/>
       <Setter Property="Width" Value="16"/>
       <Setter Property="TextAlignment" Value="Center"/>
       <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
@@ -44,7 +44,7 @@
       <Setter Property="Margin" Value="0,0,11,0"/>
     </Style>
     <Style x:Key="MenuText" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontSize" Value="{DynamicResource AppFontSize12_5}"/>
       <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
@@ -59,8 +59,8 @@
         </Grid.ColumnDefinitions>
         <ContentControl Style="{StaticResource AppMarkStyle}" Width="22" Height="22" VerticalAlignment="Center"/>
         <StackPanel Grid.Column="1" Margin="9,0,0,0">
-          <TextBlock x:Name="TitleText" Text="Loady" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" LineHeight="15" TextTrimming="CharacterEllipsis"/>
-          <TextBlock x:Name="HeaderSub" Text="" FontSize="10.5" Foreground="{DynamicResource TextTertiary}" LineHeight="13" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="TitleText" Text="Loady" FontSize="{DynamicResource AppFontSize12_5}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" LineHeight="{DynamicResource AppLineHeight15}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="HeaderSub" Text="" FontSize="{DynamicResource AppFontSize10_5}" Foreground="{DynamicResource TextTertiary}" LineHeight="{DynamicResource AppLineHeight13}" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </Grid>
       <Border Height="1" Background="{DynamicResource Divider}" Margin="8,2,8,2"/>
@@ -69,7 +69,7 @@
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <TextBlock Text="&#xE72C;" Style="{StaticResource MenuGlyph}"/>
           <TextBlock Grid.Column="1" Text="{loc:Loc Common_Refresh}" Style="{StaticResource MenuText}"/>
-          <TextBlock Grid.Column="2" Text="F5" FontSize="11" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" Text="F5" FontSize="{DynamicResource AppFontSize11}" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"/>
         </Grid>
       </Button>
       <Button Style="{StaticResource MenuBtn}" Click="TaskManager_Click">

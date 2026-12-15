@@ -17,6 +17,9 @@ namespace Loady;
 public static class ScreenshotRenderer
 {
     private const double Pad = 18;
+    private const double FlyoutBaseWidth = 428;
+    private const double SettingsWidth = 880;
+    private const double SettingsHeight = 980;
 
     public static async Task RenderAllAsync(string directory)
     {
@@ -24,19 +27,33 @@ public static class ScreenshotRenderer
         var snapshot = await SensorService.ReadOnceAsync();
         var state = BuildState(snapshot);
 
+        var darkRu = MakeSettings(true, "ru");
+        var darkEn = MakeSettings(true, "en");
+        var lightRu = MakeSettings(false, "ru");
+
         var tasks = new (string File, Action Render)[]
         {
-            ("taskbar.png", () => RenderTaskbar(state, Path.Combine(directory, "taskbar.png"))),
-            ("flyout-dark-ru.png", () => RenderFlyout(state, dark: true, language: "ru", Path.Combine(directory, "flyout-dark-ru.png"))),
-            ("flyout-dark-en.png", () => RenderFlyout(state, dark: true, language: "en", Path.Combine(directory, "flyout-dark-en.png"))),
-            ("flyout-light-ru.png", () => RenderFlyout(state, dark: false, language: "ru", Path.Combine(directory, "flyout-light-ru.png"))),
-            ("settings-ru.png", () => RenderSettings(state, dark: true, language: "ru", Path.Combine(directory, "settings-ru.png"))),
-            ("settings-en.png", () => RenderSettings(state, dark: true, language: "en", Path.Combine(directory, "settings-en.png")))
+            ("taskbar.png", () => RenderTaskbar(state, darkRu, Path.Combine(directory, "taskbar.png"))),
+            ("flyout-dark-ru.png", () => RenderFlyout(state, darkRu, Path.Combine(directory, "flyout-dark-ru.png"))),
+            ("flyout-dark-en.png", () => RenderFlyout(state, darkEn, Path.Combine(directory, "flyout-dark-en.png"))),
+            ("flyout-light-ru.png", () => RenderFlyout(state, lightRu, Path.Combine(directory, "flyout-light-ru.png"))),
+            ("settings-ru.png", () => RenderSettings(state, darkRu, Path.Combine(directory, "settings-ru.png"), scrollToEnd: false)),
+            ("settings-en.png", () => RenderSettings(state, darkEn, Path.Combine(directory, "settings-en.png"), scrollToEnd: false)),
+            ("settings-font-ru.png", () => RenderSettings(state, darkRu, Path.Combine(directory, "settings-font-ru.png"), scrollToEnd: true)),
+            ("settings-font-en.png", () => RenderSettings(state, darkEn, Path.Combine(directory, "settings-font-en.png"), scrollToEnd: true))
         };
 
         foreach (var (_, render) in tasks) render();
         Log.Info($"Screenshots rendered to {directory}");
     }
+
+    private static AppSettings MakeSettings(bool dark, string language, string font = "", int percent = 100) => new()
+    {
+        Theme = dark ? "dark" : "light",
+        Language = language,
+        FontFamily = font,
+        FontSizePercent = percent
+    };
 
     private static AppState BuildState(SystemSnapshot s)
     {
@@ -97,11 +114,11 @@ public static class ScreenshotRenderer
         return brush;
     }
 
-    private static void RenderTaskbar(AppState state, string path)
+    private static void RenderTaskbar(AppState state, AppSettings settings, string path)
     {
         SetTheme(true);
-        Localization.Instance.SetLanguage("ru");
-        var settings = new AppSettings { Language = "ru" };
+        Localization.Instance.SetLanguage(settings.Language);
+        UiFont.Apply(settings);
         var strip = new StripWindow();
         strip.ApplyTheme(true);
         strip.UpdateState(state, settings);
@@ -116,11 +133,12 @@ public static class ScreenshotRenderer
         Render(host, hostWidth, 52, 2.0, path);
     }
 
-    private static void RenderFlyout(AppState state, bool dark, string language, string path)
+    private static void RenderFlyout(AppState state, AppSettings settings, string path)
     {
+        bool dark = settings.Theme != "light";
         SetTheme(dark);
-        Localization.Instance.SetLanguage(language);
-        var settings = new AppSettings { Theme = dark ? "dark" : "light", Language = language };
+        Localization.Instance.SetLanguage(settings.Language);
+        UiFont.Apply(settings);
         var window = new FlyoutWindow();
         window.ViewModel.Update(state, settings);
 
@@ -134,39 +152,48 @@ public static class ScreenshotRenderer
             rootGrid.RowDefinitions[2].Height = GridLength.Auto;
         if (window.FindName("InfoBar") is FrameworkElement infoBar)
             infoBar.Visibility = window.ViewModel.InfoVisibility;
-        content.Width = 428;
-        content.Measure(new Size(428, double.PositiveInfinity));
+        double contentWidth = Math.Round(FlyoutBaseWidth * UiFont.Scale);
+        content.Width = contentWidth;
+        content.Measure(new Size(contentWidth, double.PositiveInfinity));
         double height = Math.Ceiling(content.DesiredSize.Height);
         content.Height = height;
-        content.Width = 428;
         content.HorizontalAlignment = HorizontalAlignment.Left;
         content.VerticalAlignment = VerticalAlignment.Top;
         content.Margin = new Thickness(Pad);
 
-        var host = new Grid { Width = 428 + Pad * 2, Height = height + Pad * 2, Background = Backdrop(dark) };
+        var host = new Grid { Width = contentWidth + Pad * 2, Height = height + Pad * 2, Background = Backdrop(dark) };
         host.Children.Add(content);
-        Render(host, 428 + Pad * 2, height + Pad * 2, 2.0, path);
+        Render(host, contentWidth + Pad * 2, height + Pad * 2, 2.0, path);
     }
 
-    private static void RenderSettings(AppState state, bool dark, string language, string path)
+    private static void RenderSettings(AppState state, AppSettings settings, string path, bool scrollToEnd)
     {
+        bool dark = settings.Theme != "light";
         SetTheme(dark);
-        Localization.Instance.SetLanguage(language);
-        var settings = new AppSettings { Theme = dark ? "dark" : "light", Language = language };
+        Localization.Instance.SetLanguage(settings.Language);
+        UiFont.Apply(settings);
         var window = new SettingsWindow(settings, state, dark);
         window.UpdateStatus(state, settings);
 
         var content = (FrameworkElement)window.Content;
         window.Content = null;
-        content.Width = 880;
-        content.Height = 980;
+        content.Width = SettingsWidth;
+        content.Height = SettingsHeight;
         content.HorizontalAlignment = HorizontalAlignment.Left;
         content.VerticalAlignment = VerticalAlignment.Top;
         content.Margin = new Thickness(Pad);
 
-        var host = new Grid { Width = 880 + Pad * 2, Height = 980 + Pad * 2, Background = Backdrop(dark) };
+        var host = new Grid { Width = SettingsWidth + Pad * 2, Height = SettingsHeight + Pad * 2, Background = Backdrop(dark) };
         host.Children.Add(content);
-        Render(host, 880 + Pad * 2, 980 + Pad * 2, 2.0, path);
+        if (scrollToEnd)
+        {
+            host.Measure(new Size(SettingsWidth + Pad * 2, SettingsHeight + Pad * 2));
+            host.Arrange(new Rect(0, 0, SettingsWidth + Pad * 2, SettingsHeight + Pad * 2));
+            host.UpdateLayout();
+            window.RootScroll.ScrollToEnd();
+            host.UpdateLayout();
+        }
+        Render(host, SettingsWidth + Pad * 2, SettingsHeight + Pad * 2, 2.0, path);
     }
 
     private static void Render(FrameworkElement host, double width, double height, double scale, string path)

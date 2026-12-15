@@ -146,7 +146,7 @@ public partial class StripWindow : UserControl
     private static bool IsTemp(StripMetric metric) => metric is StripMetric.CpuTemp or StripMetric.GpuTemp;
 
     private static string BuildLayoutKey(AppSettings s) =>
-        $"{(s.ShowCpu ? 1 : 0)}{(s.ShowGpu ? 1 : 0)}{(s.ShowVram ? 1 : 0)}{(s.ShowRam ? 1 : 0)}{(s.ShowCpuTemp ? 1 : 0)}{(s.ShowGpuTemp ? 1 : 0)}|{s.StripFontFamily}|{s.StripFontScalePercent}";
+        $"{(s.ShowCpu ? 1 : 0)}{(s.ShowGpu ? 1 : 0)}{(s.ShowVram ? 1 : 0)}{(s.ShowRam ? 1 : 0)}{(s.ShowCpuTemp ? 1 : 0)}{(s.ShowGpuTemp ? 1 : 0)}|{s.FontFamily}|{s.FontSizePercent}";
 
     private static string DataText(StripMetric metric, SystemSnapshot s, bool ready)
     {
@@ -166,6 +166,9 @@ public partial class StripWindow : UserControl
         if (key != _layoutKey)
         {
             _layoutKey = key;
+            _tooltipDirty = true;
+            _tooltip = null;
+            StripPill.ToolTip = null;
             BuildLayout(settings);
         }
 
@@ -209,10 +212,9 @@ public partial class StripWindow : UserControl
         double oldWidth = Width;
         double oldHeight = Height;
 
-        _stripScale = Math.Clamp(settings.StripFontScalePercent, 80, 130) / 100.0;
+        _stripScale = UiFont.StripScale;
         double scale = _stripScale;
-        try { _stripFont = new FontFamily(string.IsNullOrWhiteSpace(settings.StripFontFamily) ? "Segoe UI" : settings.StripFontFamily); }
-        catch { _stripFont = new FontFamily("Segoe UI"); }
+        _stripFont = UiFont.StripFamily;
 
         bool showCpu = settings.ShowCpu, showGpu = settings.ShowGpu;
         bool showRam = settings.ShowRam, showVram = settings.ShowVram;
@@ -442,6 +444,7 @@ public partial class StripWindow : UserControl
         Color footerColor = dark ? HexColor("#FF8F8F8F") : HexColor("#FF6E6E6E");
         Color captionColor = dark ? HexColor("#FF9B9B9B") : HexColor("#FF6E6E6E");
         Color trackColor = dark ? HexColor("#1AFFFFFF") : HexColor("#16000000");
+        double S(double value) => UiFont.Size(value);
 
         var root = new StackPanel();
 
@@ -450,51 +453,51 @@ public partial class StripWindow : UserControl
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var markStyle = Application.Current?.TryFindResource("AppMarkStyle") as Style;
-        var mark = new ContentControl { Width = 20, Height = 20, VerticalAlignment = VerticalAlignment.Center, Focusable = false };
+        var mark = new ContentControl { Width = S(20), Height = S(20), VerticalAlignment = VerticalAlignment.Center, Focusable = false };
         if (markStyle != null) mark.Style = markStyle;
         header.Children.Add(mark);
         _ttTitle = new TextBlock
         {
             Text = string.IsNullOrWhiteSpace(_settings?.AppName) ? "Loady" : _settings!.AppName.Trim(),
-            FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor),
-            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 8, 0),
+            FontSize = S(13), FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor),
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(S(9), 0, S(8), 0),
             TextTrimming = TextTrimming.CharacterEllipsis
         };
         Grid.SetColumn(_ttTitle, 1);
         header.Children.Add(_ttTitle);
         _ttUpdated = new TextBlock
         {
-            Text = Loc.T("Tooltip_NoData"), FontSize = 11, Foreground = BrushOf(updatedColor), VerticalAlignment = VerticalAlignment.Center
+            Text = Loc.T("Tooltip_NoData"), FontSize = S(11), Foreground = BrushOf(updatedColor), VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(_ttUpdated, 2);
         header.Children.Add(_ttUpdated);
         root.Children.Add(header);
-        root.Children.Add(new Border { Height = 1, Background = BrushOf(divider), Margin = new Thickness(0, 9, 0, 8) });
+        root.Children.Add(new Border { Height = 1, Background = BrushOf(divider), Margin = new Thickness(0, S(9), 0, S(8)) });
 
         var tiles = new Grid();
         tiles.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        tiles.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        tiles.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(S(8)) });
         tiles.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         tiles.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        tiles.RowDefinitions.Add(new RowDefinition { Height = new GridLength(8) });
+        tiles.RowDefinitions.Add(new RowDefinition { Height = new GridLength(S(8)) });
         tiles.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         (TipTile Tile, Border Border) CreateTile(string title, string caption)
         {
             var tile = new TipTile();
             var stack = new StackPanel();
-            var top = new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor) };
+            var top = new TextBlock { Text = title, FontSize = S(12), FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor) };
             stack.Children.Add(top);
-            tile.Percent = new TextBlock { FontSize = 21, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor), Margin = new Thickness(0, 2, 0, 5) };
+            tile.Percent = new TextBlock { FontSize = S(21), FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor), Margin = new Thickness(0, S(2), 0, S(5)) };
             stack.Children.Add(tile.Percent);
-            tile.Bar = new MeterBar { Height = 4, Track = BrushOf(trackColor), Fill = BrushOf(titleColor), IsHitTestVisible = false };
+            tile.Bar = new MeterBar { Height = S(4), Track = BrushOf(trackColor), Fill = BrushOf(titleColor), IsHitTestVisible = false };
             stack.Children.Add(tile.Bar);
-            tile.Caption = new TextBlock { Text = caption, FontSize = 10.5, Foreground = BrushOf(captionColor), Margin = new Thickness(0, 5, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+            tile.Caption = new TextBlock { Text = caption, FontSize = S(10.5), Foreground = BrushOf(captionColor), Margin = new Thickness(0, S(5), 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             stack.Children.Add(tile.Caption);
             var tileBorder = new Border
             {
                 CornerRadius = new CornerRadius(5), Background = BrushOf(tileBg), BorderBrush = BrushOf(tileBorderColor),
-                BorderThickness = new Thickness(1), Padding = new Thickness(10, 7, 10, 8), Child = stack
+                BorderThickness = new Thickness(1), Padding = new Thickness(S(10), S(7), S(10), S(8)), Child = stack
             };
             return (tile, tileBorder);
         }
@@ -511,8 +514,8 @@ public partial class StripWindow : UserControl
             headerGrid.Children.Add(titleBlock);
             headerAux = new TextBlock
             {
-                FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor),
-                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0)
+                FontSize = S(11.5), FontWeight = FontWeights.SemiBold, Foreground = BrushOf(titleColor),
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(S(6), 0, 0, 0)
             };
             Grid.SetColumn(headerAux, 1);
             headerGrid.Children.Add(headerAux);
@@ -549,21 +552,21 @@ public partial class StripWindow : UserControl
         root.Children.Add(new Border
         {
             BorderBrush = BrushOf(divider), BorderThickness = new Thickness(0, 1, 0, 0),
-            Margin = new Thickness(0, 9, 0, 0), Padding = new Thickness(0, 7, 0, 0),
-            Child = new TextBlock { Text = Loc.T("Hover_OpenHint"), FontSize = 11, Foreground = BrushOf(footerColor) }
+            Margin = new Thickness(0, S(9), 0, 0), Padding = new Thickness(0, S(7), 0, 0),
+            Child = new TextBlock { Text = Loc.T("Hover_OpenHint"), FontSize = S(11), Foreground = BrushOf(footerColor) }
         });
 
         var card = new Border
         {
-            Width = 350, Background = BrushOf(cardBg), BorderBrush = BrushOf(border), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12, 14, 9), Margin = new Thickness(12),
+            Width = S(350), Background = BrushOf(cardBg), BorderBrush = BrushOf(border), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(S(8)), Padding = new Thickness(S(14), S(12), S(14), S(9)), Margin = new Thickness(S(12)),
             Child = root,
-            Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Direction = 270, Opacity = 0.45, Color = Colors.Black }
+            Effect = new DropShadowEffect { BlurRadius = S(24), ShadowDepth = S(6), Direction = 270, Opacity = 0.45, Color = Colors.Black }
         };
         _tooltip = new ToolTip
         {
             Style = (Style)FindResource("StripTooltipStyle"), Content = card,
-            FontFamily = new FontFamily("Segoe UI Variable, Segoe UI"),
+            FontFamily = UiFont.Family,
             PlacementTarget = StripPill, Placement = PlacementMode.Custom, CustomPopupPlacementCallback = PlaceTooltip
         };
     }
@@ -632,8 +635,8 @@ public partial class StripWindow : UserControl
 
     private CustomPopupPlacement[] PlaceTooltip(Size popupSize, Size targetSize, Point offset)
     {
-        const double gap = 8;
-        const double shadow = 12;
+        double gap = UiFont.Size(8);
+        double shadow = UiFont.Size(12);
         var dpi = VisualTreeHelper.GetDpi(StripPill);
         double sx = dpi.DpiScaleX <= 0 ? 1 : dpi.DpiScaleX;
         double sy = dpi.DpiScaleY <= 0 ? 1 : dpi.DpiScaleY;

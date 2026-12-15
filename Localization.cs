@@ -119,12 +119,11 @@ public sealed class Localization : INotifyPropertyChanged
         ["Pos_Left"] = ("Слева", "Left"),
         ["Pos_Right"] = ("Справа", "Right"),
 
-        // Settings: widget typography
-        ["Sec_WidgetFont"] = ("Шрифт блока", "Widget font"),
-        ["Row_FontTitle"] = ("Шрифт", "Font"),
-        ["Row_FontDesc"] = ("Установленный в системе шрифт для блока в панели задач", "Installed system font for the taskbar widget"),
-        ["Row_FontSizeTitle"] = ("Размер шрифта", "Font size"),
-        ["Row_FontSizeDesc"] = ("Масштаб текста и высоты блока: 80–130 %", "Text and widget height scale: 80–130 %"),
+        // Settings: typography (same wording and placement as in Limity)
+        ["Font_Title"] = ("Шрифт и размер", "Font and size"),
+        ["Font_Desc"] = ("Системный шрифт и размер текста", "System font and text size"),
+        ["Font_ComboTooltip"] = ("Выберите шрифт из установленных в Windows", "Choose one of the fonts installed in Windows"),
+        ["Font_Default"] = ("По умолчанию", "Default"),
         ["Tip_FontSmaller"] = ("Уменьшить шрифт", "Decrease font size"),
         ["Tip_FontLarger"] = ("Увеличить шрифт", "Increase font size"),
 

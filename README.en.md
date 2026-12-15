@@ -33,6 +33,10 @@ GPU   2% 37°  │  VRAM 15%
 | --- | --- |
 | ![Loady settings, Russian UI](docs/screenshots/settings-ru.png) | ![Loady settings, English UI](docs/screenshots/settings-en.png) |
 
+| Settings: font and size at the bottom (RU) | Settings: font and size at the bottom (EN) |
+| --- | --- |
+| ![Loady settings, font and size](docs/screenshots/settings-font-ru.png) | ![Loady settings, font and size](docs/screenshots/settings-font-en.png) |
+
 More images are available in [`docs/screenshots`](docs/screenshots).
 
 ## Requirements
@@ -75,7 +79,9 @@ Everything is saved automatically.
 - **Interface language:** compact `RU | EN` switch in the Settings title bar, always visible.
 - **Sensors:** detected hardware and sensor availability, with a warning when CPU temperature is unavailable.
 - **Taskbar:** show the widget, choose metrics (CPU, GPU, VRAM, RAM, CPU temperature, GPU temperature), position — “Auto”, “Left” (default), “Right”.
-- **Widget font:** any installed system font (list with an `Aa` preview) and text/widget height scale from 80 % to 130 % in 10 % steps. The widget recalculates its width and height for the chosen font.
+- **Font and size:** at the very bottom of Settings, inside the “Startup & appearance” card after the theme row (same style as Limity): choose any installed system font or “Default” and a size of **90–110 %** in 10 % steps using the `−` / `+` buttons.
+  - At **100 %** the rest of the UI (flyout, settings, menu, hover card) keeps its current dimensions, while the taskbar widget uses a larger base typography — visually equal to 110 % of the previous baseline.
+  - The selected font and scale apply to both the UI and the widget; flyout/menu widths and widget width/height are recalculated so text is never clipped or overlapping.
 - **Thresholds & colors:** elevated and critical load (70 % and 90 % by default), elevated and critical temperature (75 °C and 88 °C), warning and critical colors.
 - **Update:** 1, 2, 3 or 5 seconds; charts cover the last minute.
 - **Notifications:** critical events — CPU or GPU overheating or VRAM usage above the critical threshold (at most once every 10 minutes).
@@ -116,7 +122,7 @@ powershell -NoProfile -File .\tests\Smoke.ps1
 ## Technical notes
 
 - The taskbar widget is a transparent child window of `Shell_TrayWnd`, so it stays above the taskbar and survives Explorer restarts.
-- Widget dimensions and spacing are computed from the selected font metrics and scale, so system fonts with different character widths are never clipped.
+- Widget dimensions and spacing are computed from the selected font metrics and scale, and the flyout and context menu widths scale with the UI font, so system fonts with different character widths are never clipped.
 - The Intel + NVIDIA fast path avoids heavy sensor polling: CPU load comes from `GetSystemTimes`, memory from `GlobalMemoryStatusEx`, CPU temperature from a single MSR read via PawnIO, and GPU/VRAM/temperature from NVML. Polling costs a few milliseconds per second.
 - LibreHardwareMonitor is opened only as a fallback for AMD, non-NVIDIA GPUs and older Intel CPUs.
 - UI: WPF (.NET 9), dark and light themes, acrylic popups, custom lightweight bar and sparkline controls.

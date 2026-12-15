@@ -6,7 +6,7 @@
         Title="{loc:Loc Flyout_WindowTitle}"
         Width="428" SizeToContent="Height"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
-        Background="Transparent" FontFamily="Segoe UI Variable, Segoe UI"
+        Background="Transparent" FontFamily="{DynamicResource AppFontFamily}"
         TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True"
         SnapsToDevicePixels="True" PreviewKeyDown="Window_PreviewKeyDown">
   <WindowChrome.WindowChrome>
@@ -46,7 +46,7 @@
     </Style>
     <Style x:Key="InfoTextStyle" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource InfoWarnFg}"/>
-      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="FontSize" Value="{DynamicResource AppFontSize11_5}"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
       <Style.Triggers>
         <DataTrigger Binding="{Binding InfoKind}" Value="error">
@@ -56,7 +56,7 @@
     </Style>
     <Style x:Key="InfoIconStyle" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
-      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontSize" Value="{DynamicResource AppFontSize14}"/>
       <Setter Property="Foreground" Value="{DynamicResource InfoWarnFg}"/>
       <Setter Property="VerticalAlignment" Value="Top"/>
       <Setter Property="Margin" Value="0,1,0,0"/>
@@ -280,15 +280,15 @@
         </Grid.ColumnDefinitions>
         <ContentControl Style="{StaticResource AppMarkStyle}" Width="30" Height="30" VerticalAlignment="Center"/>
         <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding AppTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding AppTitle}" FontSize="{DynamicResource AppFontSize15}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
           <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
             <Ellipse Width="6" Height="6" Margin="0,0,6,0" VerticalAlignment="Center" Style="{StaticResource StatusDotStyle}"/>
-            <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"
+            <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"/>
           </StackPanel>
         </StackPanel>
         <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="Refresh_Click" ToolTip="{loc:Loc Tip_Refresh}">
-          <TextBlock x:Name="RefreshGlyph" Text="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="15"
+          <TextBlock x:Name="RefreshGlyph" Text="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="{DynamicResource AppFontSize15}"
                      RenderTransformOrigin="0.5,0.5">
             <TextBlock.RenderTransform>
               <RotateTransform x:Name="RefreshRotate" Angle="0"/>
@@ -296,7 +296,7 @@
           </TextBlock>
         </Button>
         <Button Grid.Column="3" Style="{StaticResource IconButtonStyle}" Click="Settings_Click" ToolTip="{loc:Loc Tip_Settings}">
-          <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="15"/>
+          <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="{DynamicResource AppFontSize15}"/>
         </Button>
       </Grid>
 
@@ -310,7 +310,7 @@
           </Grid.ColumnDefinitions>
           <TextBlock Style="{StaticResource InfoIconStyle}"/>
           <StackPanel Grid.Column="1" Margin="9,0,8,0">
-            <TextBlock Text="{Binding InfoTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoWarnTitle}"/>
+            <TextBlock Text="{Binding InfoTitle}" FontSize="{DynamicResource AppFontSize12}" FontWeight="SemiBold" Foreground="{DynamicResource InfoWarnTitle}"/>
             <TextBlock Text="{Binding InfoText}" Style="{StaticResource InfoTextStyle}"/>
           </StackPanel>
           <Button Grid.Column="2" Content="{Binding InfoAction}" Style="{StaticResource InfoActionButtonStyle}"
@@ -332,18 +332,18 @@
                   <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="VRAM" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource MetricAccentBrush}"/>
-                  <TextBlock Text="{loc:Loc Flyout_VideoMemory}" FontSize="11.5" Foreground="{DynamicResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Text="VRAM" FontSize="{DynamicResource AppFontSize13}" FontWeight="SemiBold" Foreground="{DynamicResource MetricAccentBrush}"/>
+                  <TextBlock Text="{loc:Loc Flyout_VideoMemory}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <local:Sparkline Grid.Column="1" Width="68" Height="22" Values="{Binding VramHistory}"
                                  Stroke="{DynamicResource MetricAccentBrush}" VerticalAlignment="Center" Margin="0,0,11,0" Opacity="0.85"/>
-                <TextBlock Grid.Column="2" Text="{Binding VramPercentText}" FontSize="26" FontWeight="SemiBold"
+                <TextBlock Grid.Column="2" Text="{Binding VramPercentText}" FontSize="{DynamicResource AppFontSize26}" FontWeight="SemiBold"
                            Style="{StaticResource VramPercentStyle}" VerticalAlignment="Center"/>
               </Grid>
               <local:MeterBar Margin="0,7,0,0" Height="6" Value="{Binding VramLoadValue}" Style="{StaticResource VramBarStyle}"/>
               <Grid Margin="0,6,0,0">
-                <TextBlock Text="{Binding VramDetailText}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding VramFreeText}" FontSize="11" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding VramDetailText}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding VramFreeText}" FontSize="{DynamicResource AppFontSize11}" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
               </Grid>
             </StackPanel>
           </Border>
@@ -369,13 +369,13 @@
                       <ColumnDefinition Width="Auto"/>
                       <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="CPU" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="{Binding CpuSubtitle}" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                    <TextBlock Text="CPU" FontSize="{DynamicResource AppFontSize13}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding CpuSubtitle}" FontSize="{DynamicResource AppFontSize10_5}" Foreground="{DynamicResource TextTertiary}"
                                Margin="7,0,4,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding CpuFullName}"/>
                   </Grid>
                   <Border Grid.Column="1" Style="{StaticResource CpuTempPillStyle}" VerticalAlignment="Center" Margin="4,0,0,0"
                           ToolTip="{loc:Loc Tip_CpuTemp}">
-                    <TextBlock Text="{Binding CpuTempText}" FontSize="11.5" FontWeight="SemiBold" Style="{StaticResource CpuTempTextStyle}"/>
+                    <TextBlock Text="{Binding CpuTempText}" FontSize="{DynamicResource AppFontSize11_5}" FontWeight="SemiBold" Style="{StaticResource CpuTempTextStyle}"/>
                   </Border>
                 </Grid>
                 <Grid Margin="0,7,0,0">
@@ -383,13 +383,13 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding CpuPercentText}" FontSize="25" FontWeight="SemiBold"
+                  <TextBlock Text="{Binding CpuPercentText}" FontSize="{DynamicResource AppFontSize25}" FontWeight="SemiBold"
                              Style="{StaticResource CpuLoadTextStyle}" VerticalAlignment="Bottom"/>
                   <local:Sparkline Grid.Column="1" Width="62" Height="24" Values="{Binding CpuHistory}"
                                    Stroke="{DynamicResource MetricNormalBrush}" VerticalAlignment="Bottom" Margin="0,0,0,3" Opacity="0.7"/>
                 </Grid>
                 <local:MeterBar Margin="0,7,0,0" Height="4" Value="{Binding CpuLoadValue}" Style="{StaticResource CpuBarStyle}"/>
-                <TextBlock Text="{Binding CpuCaption}" Visibility="{Binding CpuCaptionVisibility}" FontSize="10.5"
+                <TextBlock Text="{Binding CpuCaption}" Visibility="{Binding CpuCaptionVisibility}" FontSize="{DynamicResource AppFontSize10_5}"
                            Foreground="{DynamicResource TextTertiary}" Margin="0,6,0,0"/>
               </StackPanel>
             </Border>
@@ -407,13 +407,13 @@
                       <ColumnDefinition Width="Auto"/>
                       <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="GPU" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="{Binding GpuSubtitle}" FontSize="10.5" Foreground="{DynamicResource TextTertiary}"
+                    <TextBlock Text="GPU" FontSize="{DynamicResource AppFontSize13}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding GpuSubtitle}" FontSize="{DynamicResource AppFontSize10_5}" Foreground="{DynamicResource TextTertiary}"
                                Margin="7,0,4,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding GpuFullName}"/>
                   </Grid>
                   <Border Grid.Column="1" Style="{StaticResource GpuTempPillStyle}" VerticalAlignment="Center" Margin="4,0,0,0"
                           ToolTip="{loc:Loc Tip_GpuTemp}">
-                    <TextBlock Text="{Binding GpuTempText}" FontSize="11.5" FontWeight="SemiBold" Style="{StaticResource GpuTempTextStyle}"/>
+                    <TextBlock Text="{Binding GpuTempText}" FontSize="{DynamicResource AppFontSize11_5}" FontWeight="SemiBold" Style="{StaticResource GpuTempTextStyle}"/>
                   </Border>
                 </Grid>
                 <Grid Margin="0,7,0,0">
@@ -421,13 +421,13 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding GpuPercentText}" FontSize="25" FontWeight="SemiBold"
+                  <TextBlock Text="{Binding GpuPercentText}" FontSize="{DynamicResource AppFontSize25}" FontWeight="SemiBold"
                              Style="{StaticResource GpuLoadTextStyle}" VerticalAlignment="Bottom"/>
                   <local:Sparkline Grid.Column="1" Width="62" Height="24" Values="{Binding GpuHistory}"
                                    Stroke="{DynamicResource MetricNormalBrush}" VerticalAlignment="Bottom" Margin="0,0,0,3" Opacity="0.7"/>
                 </Grid>
                 <local:MeterBar Margin="0,7,0,0" Height="4" Value="{Binding GpuLoadValue}" Style="{StaticResource GpuBarStyle}"/>
-                <TextBlock Text="{Binding GpuCaption}" Visibility="{Binding GpuCaptionVisibility}" FontSize="10.5"
+                <TextBlock Text="{Binding GpuCaption}" Visibility="{Binding GpuCaptionVisibility}" FontSize="{DynamicResource AppFontSize10_5}"
                            Foreground="{DynamicResource TextTertiary}" Margin="0,6,0,0"/>
               </StackPanel>
             </Border>
@@ -439,20 +439,20 @@
             <StackPanel>
               <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="RAM" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                  <TextBlock Text="{loc:Loc Flyout_SystemMemory}" FontSize="11.5" Foreground="{DynamicResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Text="RAM" FontSize="{DynamicResource AppFontSize13}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                  <TextBlock Text="{loc:Loc Flyout_SystemMemory}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                   <local:Sparkline Width="66" Height="20" Values="{Binding RamHistory}"
                                    Stroke="{DynamicResource MetricNormalBrush}" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.6"/>
-                  <TextBlock Text="{Binding RamPercentText}" FontSize="20" FontWeight="SemiBold"
+                  <TextBlock Text="{Binding RamPercentText}" FontSize="{DynamicResource AppFontSize20}" FontWeight="SemiBold"
                              Style="{StaticResource RamPercentStyle}" VerticalAlignment="Center"/>
                 </StackPanel>
               </Grid>
               <local:MeterBar Margin="0,7,0,0" Height="4" Value="{Binding RamLoadValue}" Style="{StaticResource RamBarStyle}"/>
               <Grid Margin="0,6,0,0">
-                <TextBlock Text="{Binding RamDetailText}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
-                <TextBlock Text="{Binding RamFreeText}" FontSize="11" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right"/>
+                <TextBlock Text="{Binding RamDetailText}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextSecondary}"/>
+                <TextBlock Text="{Binding RamFreeText}" FontSize="{DynamicResource AppFontSize11}" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right"/>
               </Grid>
             </StackPanel>
           </Border>
@@ -466,11 +466,11 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
-          <TextBlock Text="{Binding UpdatedText}" FontSize="11.5" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"/>
+          <TextBlock Text="{Binding UpdatedText}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"/>
           <Button Grid.Column="1" Style="{StaticResource LinkButtonStyle}" Click="OpenTaskManager_Click">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{loc:Loc Common_TaskManager}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
-              <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons" FontSize="11" Margin="5,0,0,0"
+              <TextBlock Text="{loc:Loc Common_TaskManager}" FontSize="{DynamicResource AppFontSize11_5}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+              <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons" FontSize="{DynamicResource AppFontSize11}" Margin="5,0,0,0"
                          Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
