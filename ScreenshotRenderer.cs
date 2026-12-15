@@ -1,0 +1,188 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Loady.Models;
+using Loady.Services;
+using Loady.Views;
+
+namespace Loady;
+
+/// <summary>
+/// Renders documentation screenshots fully off-screen with a clean gradient backdrop.
+/// Nothing is shown on the desktop, so screenshots never capture other windows.
+/// Invoked by the hidden diagnostic flag: Loady.exe --render-screenshots <dir>
+/// </summary>
+public static class ScreenshotRenderer
+{
+    private const double Pad = 18;
+
+    public static async Task RenderAllAsync(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        var snapshot = await SensorService.ReadOnceAsync();
+        var state = BuildState(snapshot);
+
+        var tasks = new (string File, Action Render)[]
+        {
+            ("taskbar.png", () => RenderTaskbar(state, Path.Combine(directory, "taskbar.png"))),
+            ("flyout-dark-ru.png", () => RenderFlyout(state, dark: true, language: "ru", Path.Combine(directory, "flyout-dark-ru.png"))),
+            ("flyout-dark-en.png", () => RenderFlyout(state, dark: true, language: "en", Path.Combine(directory, "flyout-dark-en.png"))),
+            ("flyout-light-ru.png", () => RenderFlyout(state, dark: false, language: "ru", Path.Combine(directory, "flyout-light-ru.png"))),
+            ("settings-ru.png", () => RenderSettings(state, dark: true, language: "ru", Path.Combine(directory, "settings-ru.png"))),
+            ("settings-en.png", () => RenderSettings(state, dark: true, language: "en", Path.Combine(directory, "settings-en.png")))
+        };
+
+        foreach (var (_, render) in tasks) render();
+        Log.Info($"Screenshots rendered to {directory}");
+    }
+
+    private static AppState BuildState(SystemSnapshot s)
+    {
+        double cpu = s.CpuLoad ?? 12;
+        double gpu = s.GpuLoad ?? 2;
+        double vram = s.VramPercent ?? 15;
+        double ram = s.RamPercent ?? 40;
+        return new AppState
+        {
+            Snapshot = s,
+            CpuHistory = History(cpu, 9.0, 2.6, 0.6, 3),
+            GpuHistory = History(gpu, Math.Max(1.2, gpu * 0.6), 0.5, 2.1, 5),
+            VramHistory = History(vram, 1.6, 0.35, 1.2, 9),
+            RamHistory = History(ram, 1.1, 0.25, 2.8, 13)
+        };
+    }
+
+    private static IReadOnlyList<double?> History(double end, double amplitude, double noise, double phase, int seed)
+    {
+        const int count = 60;
+        var values = new double?[count];
+        var rnd = new Random(seed);
+        for (int i = 0; i < count; i++)
+        {
+            double t = i / (double)(count - 1);
+            double wave = Math.Sin(t * Math.PI * 2 * 1.25 + phase) * amplitude
+                        + Math.Sin(t * Math.PI * 2 * 3.1 + phase * 2) * amplitude * 0.35;
+            double envelope = 0.35 + 0.65 * (1 - t);
+            double v = end + wave * envelope + (rnd.NextDouble() - 0.5) * noise;
+            values[i] = Math.Clamp(v, 0, 100);
+        }
+        values[^1] = Math.Clamp(end, 0, 100);
+        return values;
+    }
+
+    private static void SetTheme(bool dark)
+    {
+        var app = Application.Current;
+        var merged = app.Resources.MergedDictionaries;
+        var dict = new ResourceDictionary { Source = new Uri(dark ? "Themes/Dark.xaml" : "Themes/Light.xaml", UriKind.Relative) };
+        if (merged.Count == 0) merged.Add(dict);
+        else merged[0] = dict;
+    }
+
+    private static Brush Backdrop(bool dark)
+    {
+        var brush = dark
+            ? new LinearGradientBrush(Color.FromRgb(30, 36, 50), Color.FromRgb(9, 12, 18), 40)
+            : new LinearGradientBrush(Color.FromRgb(247, 250, 253), Color.FromRgb(220, 231, 244), 40);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static Brush TaskbarBackground()
+    {
+        var brush = new LinearGradientBrush(Color.FromRgb(25, 28, 34), Color.FromRgb(16, 19, 24), 0);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static void RenderTaskbar(AppState state, string path)
+    {
+        SetTheme(true);
+        Localization.Instance.SetLanguage("ru");
+        var settings = new AppSettings { Language = "ru" };
+        var strip = new StripWindow();
+        strip.ApplyTheme(true);
+        strip.UpdateState(state, settings);
+        strip.Width = 241;
+        strip.Height = 52;
+        strip.HorizontalAlignment = HorizontalAlignment.Left;
+        strip.VerticalAlignment = VerticalAlignment.Center;
+        strip.Margin = new Thickness(4, 0, 0, 0);
+
+        var host = new Grid { Width = 251, Height = 52, Background = TaskbarBackground() };
+        host.Children.Add(strip);
+        Render(host, 251, 52, 2.0, path);
+    }
+
+    private static void RenderFlyout(AppState state, bool dark, string language, string path)
+    {
+        SetTheme(dark);
+        Localization.Instance.SetLanguage(language);
+        var settings = new AppSettings { Theme = dark ? "dark" : "light", Language = language };
+        var window = new FlyoutWindow();
+        window.ViewModel.Update(state, settings);
+
+        var content = (FrameworkElement)window.Content;
+        window.Content = null;
+        content.DataContext = window.ViewModel;
+        // In a live window SizeToContent shrinks the scroll row; off-screen measurement
+        // needs the body row as Auto so no empty strip is reserved above the footer.
+        var rootGrid = (Grid)((Border)content).Child;
+        if (rootGrid.RowDefinitions.Count >= 3)
+            rootGrid.RowDefinitions[2].Height = GridLength.Auto;
+        if (window.FindName("InfoBar") is FrameworkElement infoBar)
+            infoBar.Visibility = window.ViewModel.InfoVisibility;
+        content.Width = 428;
+        content.Measure(new Size(428, double.PositiveInfinity));
+        double height = Math.Ceiling(content.DesiredSize.Height);
+        content.Height = height;
+        content.Width = 428;
+        content.HorizontalAlignment = HorizontalAlignment.Left;
+        content.VerticalAlignment = VerticalAlignment.Top;
+        content.Margin = new Thickness(Pad);
+
+        var host = new Grid { Width = 428 + Pad * 2, Height = height + Pad * 2, Background = Backdrop(dark) };
+        host.Children.Add(content);
+        Render(host, 428 + Pad * 2, height + Pad * 2, 2.0, path);
+    }
+
+    private static void RenderSettings(AppState state, bool dark, string language, string path)
+    {
+        SetTheme(dark);
+        Localization.Instance.SetLanguage(language);
+        var settings = new AppSettings { Theme = dark ? "dark" : "light", Language = language };
+        var window = new SettingsWindow(settings, state, dark);
+        window.UpdateStatus(state, settings);
+
+        var content = (FrameworkElement)window.Content;
+        window.Content = null;
+        content.Width = 880;
+        content.Height = 980;
+        content.HorizontalAlignment = HorizontalAlignment.Left;
+        content.VerticalAlignment = VerticalAlignment.Top;
+        content.Margin = new Thickness(Pad);
+
+        var host = new Grid { Width = 880 + Pad * 2, Height = 980 + Pad * 2, Background = Backdrop(dark) };
+        host.Children.Add(content);
+        Render(host, 880 + Pad * 2, 980 + Pad * 2, 2.0, path);
+    }
+
+    private static void Render(FrameworkElement host, double width, double height, double scale, string path)
+    {
+        host.Measure(new Size(width, height));
+        host.Arrange(new Rect(0, 0, width, height));
+        host.UpdateLayout();
+
+        int pixelW = (int)Math.Round(width * scale);
+        int pixelH = (int)Math.Round(height * scale);
+        var bitmap = new RenderTargetBitmap(pixelW, pixelH, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        bitmap.Render(host);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var fs = File.Create(path);
+        encoder.Save(fs);
+    }
+}

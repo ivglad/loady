@@ -1,0 +1,616 @@
+<Window x:Class="Loady.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Loady"
+        Title="Loady"
+        Width="880" Height="980" MinWidth="820" MinHeight="600"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen" Background="Transparent"
+        FontFamily="Segoe UI Variable, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="-1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+
+  <Window.Resources>
+    <Style x:Key="SecTitleStyle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="Margin" Value="2,0,2,7"/>
+    </Style>
+    <Style x:Key="CardStyle" TargetType="Border">
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+    <Style x:Key="RowBorderStyle" TargetType="Border">
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="MinHeight" Value="50"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style x:Key="RowIconStyle" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="Width" Value="20"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,0,14,0"/>
+    </Style>
+    <Style x:Key="MonoBadgeStyle" TargetType="Border">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="{DynamicResource PillBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PillBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Margin" Value="0,0,12,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="MonoBadgeTextStyle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="9"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="RowTitleStyle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="LineHeight" Value="18"/>
+    </Style>
+    <Style x:Key="RowDescStyle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiary}"/>
+      <Setter Property="Margin" Value="0,1,0,0"/>
+      <Setter Property="LineHeight" Value="15"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="SegWrapStyle" TargetType="Border">
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Background" Value="{DynamicResource SegmentBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="2"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="SepStyle" TargetType="Border">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource Divider}"/>
+    </Style>
+    <Style x:Key="SwatchButtonStyle" TargetType="Button">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" CornerRadius="5" Background="{TemplateBinding Background}"
+                    BorderBrush="{DynamicResource InputBorder}" BorderThickness="1"/>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="CapButtonStyle" TargetType="Button">
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="Height" Value="48"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="CloseButtonStyle" TargetType="Button" BasedOn="{StaticResource CapButtonStyle}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#C42B1C"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="LangRadioStyle" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource SegmentText}"/>
+      <Setter Property="FontSize" Value="10.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Bd" CornerRadius="3" Padding="8,4" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SegmentSelectedBg}"/>
+                <Setter Property="Foreground" Value="{DynamicResource SegmentSelectedText}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Border CornerRadius="8" Background="{DynamicResource FlyoutTint}" BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1" ClipToBounds="True">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="48"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- Title bar -->
+      <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+          <ContentControl Style="{StaticResource AppMarkStyle}" Width="20" Height="20" VerticalAlignment="Center"/>
+          <TextBlock Text="{loc:Loc Settings_TitleBar}" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Style="{StaticResource SegWrapStyle}" Margin="0,0,10,0" ToolTip="{loc:Loc Settings_LanguageTip}">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Content="RU" Tag="ru" GroupName="lang" Style="{StaticResource LangRadioStyle}" Checked="LanguageRadio_Checked"/>
+              <RadioButton Content="EN" Tag="en" GroupName="lang" Style="{StaticResource LangRadioStyle}" Checked="LanguageRadio_Checked"/>
+            </StackPanel>
+          </Border>
+          <Button Style="{StaticResource CapButtonStyle}" Click="Minimize_Click" ToolTip="{loc:Loc Common_Minimize}">
+            <Path Data="M0,5 L10,5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+          </Button>
+          <Button Style="{StaticResource CloseButtonStyle}" Click="Close_Click" ToolTip="{loc:Loc Common_Close}">
+            <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Content -->
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="44,2,44,14">
+          <!-- Hero -->
+          <Grid Margin="2,0,2,12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ContentControl Style="{StaticResource AppMarkStyle}" Width="46" Height="46" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="HeroTitle" Text="Loady" FontSize="25" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+              <TextBlock Text="{loc:Loc Settings_Subtitle}" FontSize="12.5" Foreground="{DynamicResource TextTertiary}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <Border x:Name="StatusPillBorder" Grid.Column="2" CornerRadius="14" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1" Padding="10,5" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="StatusPillDot" Width="6" Height="6" Fill="{DynamicResource Green}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusPillText" Text="{loc:Loc Status_SensorsStarting}" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- Sensors -->
+          <TextBlock Text="{loc:Loc Sec_Sensors}" Style="{StaticResource SecTitleStyle}"/>
+          <Border x:Name="TempWarning" Visibility="Collapsed" CornerRadius="4" Margin="0,0,0,10"
+                  Background="{DynamicResource InfoWarnBg}" BorderBrush="{DynamicResource InfoWarnBorder}" BorderThickness="1" Padding="11,9">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="&#xE7BA;" FontFamily="Segoe Fluent Icons" FontSize="14" Foreground="{DynamicResource InfoWarnFg}"
+                         VerticalAlignment="Top" Margin="0,1,9,0"/>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{loc:Loc Warn_CpuTempTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoWarnTitle}"/>
+                <TextBlock x:Name="TempWarningText" FontSize="11.5" Foreground="{DynamicResource InfoWarnFg}" TextWrapping="Wrap" Margin="0,2,0,0"
+                           Text="{loc:Loc Warn_CpuTempText}"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}" Padding="16,9">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="CPU" Style="{StaticResource MonoBadgeTextStyle}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{loc:Loc Sensor_Cpu}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock x:Name="CpuSensorDesc" Text="{loc:Loc Sensor_Detecting}" Style="{StaticResource RowDescStyle}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <Border x:Name="CpuSensorPill" Grid.Column="2" CornerRadius="9" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                          BorderThickness="1" Padding="8,3" VerticalAlignment="Center">
+                    <TextBlock x:Name="CpuSensorPillText" Text="{loc:Loc Sensor_Polling}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}" Padding="16,9">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="GPU" Style="{StaticResource MonoBadgeTextStyle}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{loc:Loc Sensor_Gpu}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock x:Name="GpuSensorDesc" Text="{loc:Loc Sensor_Detecting}" Style="{StaticResource RowDescStyle}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <Border x:Name="GpuSensorPill" Grid.Column="2" CornerRadius="9" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                          BorderThickness="1" Padding="8,3" VerticalAlignment="Center">
+                    <TextBlock x:Name="GpuSensorPillText" Text="{loc:Loc Sensor_Polling}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}" Padding="16,9">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="RAM" Style="{StaticResource MonoBadgeTextStyle}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{loc:Loc Sensor_Ram}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock x:Name="RamSensorDesc" Text="{loc:Loc Sensor_DetectingSize}" Style="{StaticResource RowDescStyle}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <Border x:Name="RamSensorPill" Grid.Column="2" CornerRadius="9" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                          BorderThickness="1" Padding="8,3" VerticalAlignment="Center">
+                    <TextBlock x:Name="RamSensorPillText" Text="{loc:Loc Sensor_Polling}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
+                  </Border>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Taskbar strip -->
+          <TextBlock Text="{loc:Loc Sec_Taskbar}" Style="{StaticResource SecTitleStyle}"/>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE7C4;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_ShowStripTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_ShowStripDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <ToggleButton x:Name="StripToggle" Grid.Column="2" Style="{StaticResource ToggleSwitchStyle}"
+                                VerticalAlignment="Center" Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}" Padding="16,10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Canvas Width="20" Height="16" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Rectangle Canvas.Left="2" Canvas.Top="2" Width="16" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource TextSecondary}"/>
+                    <Rectangle Canvas.Left="2" Canvas.Top="6.8" Width="11" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource TextSecondary}" Opacity="0.82"/>
+                    <Rectangle Canvas.Left="2" Canvas.Top="11.6" Width="7" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource TextSecondary}" Opacity="0.64"/>
+                  </Canvas>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock Text="{loc:Loc Row_MetricsTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_MetricsDesc}" Style="{StaticResource RowDescStyle}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <WrapPanel Grid.Column="2" Width="366" VerticalAlignment="Center">
+                    <ToggleButton x:Name="CpuChip" Content="CPU" Style="{StaticResource MetricChipStyle}" Checked="Chip_Changed" Unchecked="Chip_Changed" ToolTip="{loc:Loc Tip_ChipCpu}"/>
+                    <ToggleButton x:Name="GpuChip" Content="GPU" Style="{StaticResource MetricChipStyle}" Checked="Chip_Changed" Unchecked="Chip_Changed" ToolTip="{loc:Loc Tip_ChipGpu}"/>
+                    <ToggleButton x:Name="VramChip" Content="VRAM" Style="{StaticResource MetricChipStyle}" Checked="Chip_Changed" Unchecked="Chip_Changed" ToolTip="{loc:Loc Tip_ChipVram}"/>
+                    <ToggleButton x:Name="RamChip" Content="RAM" Style="{StaticResource MetricChipStyle}" Checked="Chip_Changed" Unchecked="Chip_Changed" ToolTip="{loc:Loc Tip_ChipRam}"/>
+                    <ToggleButton x:Name="CpuTempChip" Content="CPU °C" Style="{StaticResource MetricChipStyle}" Checked="Chip_Changed" Unchecked="Chip_Changed" ToolTip="{loc:Loc Tip_ChipCpuTemp}"/>
+                    <ToggleButton x:Name="GpuTempChip" Content="GPU °C" Style="{StaticResource MetricChipStyle}" Checked="Chip_Changed" Unchecked="Chip_Changed" ToolTip="{loc:Loc Tip_ChipGpuTemp}"/>
+                  </WrapPanel>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#x21C4;" FontFamily="Segoe UI Symbol" FontSize="15" Foreground="{DynamicResource TextSecondary}" Width="20" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_PositionTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_PositionDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegWrapStyle}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton Content="{loc:Loc Pos_Auto}" Tag="auto" GroupName="stripPos" Style="{StaticResource SegmentRadioStyle}" Checked="StripRadio_Checked"/>
+                      <RadioButton Content="{loc:Loc Pos_Left}" Tag="left" GroupName="stripPos" Style="{StaticResource SegmentRadioStyle}" Checked="StripRadio_Checked"/>
+                      <RadioButton Content="{loc:Loc Pos_Right}" Tag="right" GroupName="stripPos" Style="{StaticResource SegmentRadioStyle}" Checked="StripRadio_Checked"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Thresholds & colors -->
+          <TextBlock Text="{loc:Loc Sec_Thresholds}" Style="{StaticResource SecTitleStyle}"/>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Button x:Name="WarningColorButton" Style="{StaticResource SwatchButtonStyle}" Margin="0,0,14,0"
+                          VerticalAlignment="Center" Click="WarningColor_Click" ToolTip="{loc:Loc Tip_WarningColor}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_LoadWarnTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_LoadWarnDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBox x:Name="LoadWarnBox" Width="48" Height="28" TextAlignment="Right" Padding="5,0"
+                             Style="{StaticResource AppTextBoxStyle}" LostFocus="ThresholdBox_LostFocus" KeyDown="ThresholdBox_KeyDown"/>
+                    <TextBlock Text="%" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Button x:Name="CriticalColorButton" Style="{StaticResource SwatchButtonStyle}" Margin="0,0,14,0"
+                          VerticalAlignment="Center" Click="CriticalColor_Click" ToolTip="{loc:Loc Tip_CriticalColor}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_LoadCritTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_LoadCritDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBox x:Name="LoadCritBox" Width="48" Height="28" TextAlignment="Right" Padding="5,0"
+                             Style="{StaticResource AppTextBoxStyle}" LostFocus="ThresholdBox_LostFocus" KeyDown="ThresholdBox_KeyDown"/>
+                    <TextBlock Text="%" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="°C" Style="{StaticResource MonoBadgeTextStyle}" Foreground="{DynamicResource MetricWarningBrush}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_TempWarnTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_TempWarnDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBox x:Name="TempWarnBox" Width="48" Height="28" TextAlignment="Right" Padding="5,0"
+                             Style="{StaticResource AppTextBoxStyle}" LostFocus="ThresholdBox_LostFocus" KeyDown="ThresholdBox_KeyDown"/>
+                    <TextBlock Text="°C" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource MonoBadgeStyle}">
+                    <TextBlock Text="°C" Style="{StaticResource MonoBadgeTextStyle}" Foreground="{DynamicResource MetricCriticalBrush}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_TempCritTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_TempCritDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBox x:Name="TempCritBox" Width="48" Height="28" TextAlignment="Right" Padding="5,0"
+                             Style="{StaticResource AppTextBoxStyle}" LostFocus="ThresholdBox_LostFocus" KeyDown="ThresholdBox_KeyDown"/>
+                    <TextBlock Text="°C" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Padding="16,7">
+                <Grid>
+                  <TextBlock Text="{loc:Loc Threshold_ColorHint}" Style="{StaticResource RowDescStyle}" VerticalAlignment="Center" Margin="0"/>
+                  <Button Content="{loc:Loc Btn_ResetColors}" HorizontalAlignment="Right" Style="{StaticResource LinkButtonStyle}"
+                          FontSize="11.5" Click="ResetColors_Click"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Update rate -->
+          <TextBlock Text="{loc:Loc Sec_Update}" Style="{StaticResource SecTitleStyle}"/>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}" Padding="16,10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE823;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_RefreshTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_RefreshDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Width="300" VerticalAlignment="Center">
+                    <TextBlock x:Name="RefreshValueText" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"
+                               HorizontalAlignment="Right" Margin="0,0,9,0"/>
+                    <Slider x:Name="RefreshSlider" Style="{StaticResource FluentSliderStyle}" Margin="0,1,0,0"
+                            ValueChanged="RefreshSlider_ValueChanged"/>
+                    <Grid Margin="9,0,9,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Text="{loc:Loc Time_1s}" FontSize="10" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Left"/>
+                      <TextBlock Grid.Column="1" Text="{loc:Loc Time_2s}" FontSize="10" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Text="{loc:Loc Time_3s}" FontSize="10" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Center"/>
+                      <TextBlock Grid.Column="3" Text="{loc:Loc Time_5s}" FontSize="10" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right"/>
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Notifications -->
+          <TextBlock Text="{loc:Loc Sec_Notifications}" Style="{StaticResource SecTitleStyle}"/>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE7BA;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_NotifyTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_NotifyDesc}" Style="{StaticResource RowDescStyle}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <ToggleButton x:Name="CriticalNotifyToggle" Grid.Column="2" Style="{StaticResource ToggleSwitchStyle}"
+                                VerticalAlignment="Center" Margin="14,0,0,0" Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Startup & appearance -->
+          <TextBlock Text="{loc:Loc Sec_Appearance}" Style="{StaticResource SecTitleStyle}"/>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE8A5;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_AppNameTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_AppNameDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <TextBox x:Name="AppNameBox" Grid.Column="2" Width="220" Style="{StaticResource AppTextBoxStyle}"
+                           VerticalAlignment="Center" LostFocus="AppNameBox_LostFocus" KeyDown="AppNameBox_KeyDown"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE7E8;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_StartupTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_StartupDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <ToggleButton x:Name="StartupToggle" Grid.Column="2" Style="{StaticResource ToggleSwitchStyle}"
+                                VerticalAlignment="Center" Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE790;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_ThemeTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_ThemeDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegWrapStyle}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton Content="{loc:Loc Theme_System}" Tag="system" GroupName="theme" Style="{StaticResource SegmentRadioStyle}" Checked="ThemeRadio_Checked"/>
+                      <RadioButton Content="{loc:Loc Theme_Dark}" Tag="dark" GroupName="theme" Style="{StaticResource SegmentRadioStyle}" Checked="ThemeRadio_Checked"/>
+                      <RadioButton Content="{loc:Loc Theme_Light}" Tag="light" GroupName="theme" Style="{StaticResource SegmentRadioStyle}" Checked="ThemeRadio_Checked"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Margin="2,2,0,0">
+            <TextBlock Text="&#xE73E;" FontFamily="Segoe Fluent Icons" FontSize="12" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Text="{loc:Loc Settings_Autosave}" FontSize="11.5" Foreground="{DynamicResource TextTertiary}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</Window>
