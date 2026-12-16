@@ -1,135 +1,123 @@
 # Loady
 
-**Русский** · [English](README.en.md)
+[Русский](README.ru.md) · **English**
 
-Loady — компактный монитор нагрузки и температур в панели задач Windows. Он занимает место монитора трафика слева внизу и показывает главное без открытия диспетчера задач:
+Loady is a compact load and temperature monitor for the Windows taskbar. It takes the bottom-left spot of the traffic monitor and shows what matters without opening Task Manager:
 
 ```text
 CPU  12% 42°  │  RAM  41%
 GPU   2% 37°  │  VRAM 15%
 ```
 
-- **Слева — процессор и видеокарта:** `CPU` и `GPU` подписаны по одному разу, рядом с нагрузкой сразу показана температура.
-- **Справа — память:** `RAM` и `VRAM` выровнены по строкам CPU и GPU и отделены тонкой вертикальной чертой.
-- **Понятная иерархия:** значения крупнее и ярче подписей; цвет в блоке означает только порог (обычный / предупреждение / критично). VRAM в блоке не выделяется отдельным цветом.
-- **VRAM — в приоритете:** в раскрывающейся панели вынесена в отдельную крупную карточку с объёмом «используется из всего» и графиком.
-- **Панель по клику:** VRAM, плитки CPU и GPU с температурами и краткими графиками за последнюю минуту, RAM, время обновления и ссылка на диспетчер задач.
-- **Подсказка по наведению:** компактная карточка с теми же показателями, обновляется в реальном времени.
-- **Настройки:** пороги и цвета подсветки, выбор показателей, положение блока, частота обновления, уведомления о критических событиях, тема, автозапуск и язык интерфейса.
-- **Языки:** русский и английский (`RU | EN` в заголовке настроек), переключение сразу и без перезапуска.
-- **Приватность:** никакой сети, телеметрии и аккаунтов — только локальные датчики.
+- **Left — CPU and GPU:** `CPU` and `GPU` are labelled once, with load and temperature side by side.
+- **Right — memory:** `RAM` and `VRAM` align with the CPU and GPU rows and are separated by a thin vertical divider.
+- **Clear hierarchy:** values are larger and brighter than labels; color only reflects severity thresholds (normal / warning / critical). VRAM is not highlighted with a separate color in the widget.
+- **VRAM first:** in the flyout it gets a dedicated large card with used/total memory and a sparkline.
+- **Click flyout:** VRAM, CPU and GPU tiles with temperatures and one-minute sparklines, RAM, update time and a Task Manager link.
+- **Hover card:** a compact live card with the same metrics.
+- **Settings:** thresholds and highlight colors, visible metrics, widget position, refresh rate, critical notifications, theme, autostart and interface language.
+- **Languages:** Russian and English (`RU | EN` in the Settings title bar) with instant switching, no restart needed.
+- **Privacy:** no network, telemetry or accounts — only local sensors.
 
-## Скриншоты
+Screenshots use demo data.
 
-| Блок в панели задач | Панель по клику (RU) |
-| --- | --- |
-| ![Блок в панели задач](docs/screenshots/taskbar.png) | ![Панель Loady, русский интерфейс](docs/screenshots/flyout-dark-ru.png) |
+[![Loady overview](docs/screenshots/overview.png)](docs/screenshots/overview.png)
 
-| Панель по клику (EN) | Светлая тема |
-| --- | --- |
-| ![Loady flyout, English UI](docs/screenshots/flyout-dark-en.png) | ![Панель Loady, светлая тема](docs/screenshots/flyout-light-ru.png) |
+Individual screenshots are in [`docs/screenshots`](docs/screenshots).
 
-| Настройки (RU) | Настройки (EN) |
-| --- | --- |
-| ![Настройки Loady, русский интерфейс](docs/screenshots/settings-ru.png) | ![Loady settings, English UI](docs/screenshots/settings-en.png) |
+## Requirements
 
-| Настройки: шрифт и размер внизу окна (RU) | Настройки: шрифт и размер внизу окна (EN) |
-| --- | --- |
-| ![Настройки Loady, шрифт и размер](docs/screenshots/settings-font-ru.png) | ![Loady settings, font and size](docs/screenshots/settings-font-en.png) |
-
-Больше изображений — в папке [`docs/screenshots`](docs/screenshots).
-
-## Требования
-
-- Windows 10 или 11, 64-разрядная версия.
+- Windows 10 or 11, 64-bit.
 - .NET 9 Desktop Runtime.
-- Для датчиков NVIDIA — установленный драйвер NVIDIA (NVML).
-- Для температуры CPU — драйвер [PawnIO](https://pawnio.eu/). Без него Loady продолжает работать: нагрузка, память, видеокарта и VRAM доступны, а вместо температуры CPU показывается `—` и подсказка в настройках.
-- Для видеокарт не от NVIDIA и процессоров AMD используется резервный опрос через LibreHardwareMonitor (температура CPU AMD также требует PawnIO).
+- For NVIDIA sensors: an installed NVIDIA display driver (NVML).
+- For CPU temperature: the [PawnIO](https://pawnio.eu/) driver. Without it Loady keeps working: load, memory, GPU and VRAM stay available, while CPU temperature shows `—` and Settings explains how to enable it.
+- Non-NVIDIA GPUs and AMD CPUs use the LibreHardwareMonitor fallback (AMD CPU temperature also needs PawnIO).
 
-## Установка
+## Installation
 
-1. Соберите проект (см. раздел «Сборка») или возьмите готовую папку `publish`.
-2. Запустите PowerShell **от имени администратора** и выполните из папки проекта:
+1. Download the latest `Loady-v*-win-x64.zip` from [Releases](https://github.com/ivglad/loady/releases/latest) and extract it, or build the project (see “Building from source”). The archive contains `install.ps1` and the ready `publish` folder.
+2. Start PowerShell **as administrator** and run from the extracted (or project) folder:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
 
-   Скрипт скопирует приложение в `%LOCALAPPDATA%\Programs\Loady`, установит PawnIO, если его ещё нет, зарегистрирует задачу автозапуска `\Loady\Autorun` с повышенными правами (чтобы датчик температуры работал без запроса UAC при входе) и запустит Loady.
+   The script copies the app to `%LOCALAPPDATA%\Programs\Loady`, installs PawnIO if it is missing, registers the `\Loady\Autorun` logon task with highest privileges (so temperature sensors work without a UAC prompt at logon) and starts Loady.
 
-   Параметры: `-NoStart` — не запускать после установки, `-SkipPawnIO` — не устанавливать PawnIO, `-Source <папка>` — взять файлы из другой папки вместо `publish`.
+   Options: `-NoStart` — do not start after installation, `-SkipPawnIO` — do not install PawnIO, `-Source <folder>` — install from another folder instead of `publish`.
 
-3. Чтобы **заменить TrafficMonitor**: удалите его из автозапуска (в TrafficMonitor отключите автозапуск и выйдите из программы) и убедитесь, что в настройках Loady выбран язык, тема и положение блока «Слева». Loady займёт левый край панели задач; Limity и другие виджеты автоматически сдвинутся правее.
+3. To **replace TrafficMonitor**: remove it from autostart (disable autostart in TrafficMonitor and exit it) and make sure Loady uses the “Left” widget position. Loady takes the left edge of the taskbar; Limity and other widgets move to the right automatically.
 
-Без установочного скрипта достаточно скопировать папку `publish` в любое постоянное место, установить PawnIO и запустить `Loady.exe` (при желании включив «Запускать с Windows» в настройках).
+Without the install script, copy the `publish` folder to a permanent location, install PawnIO and run `Loady.exe` (optionally turn on “Start with Windows” in Settings).
 
-## Использование
+Every push to `main` runs the [Release](.github/workflows/release.yml) workflow: it builds the app, packages `Loady-v<version>-win-x64.zip` and publishes a new GitHub release with the next patch version.
 
-- **Наведение на блок** — карточка со всеми показателями.
-- **Левый клик по блоку или иконке в трее** — открыть или закрыть панель.
-- **Правый клик по блоку или иконке в трее** — меню: обновить, диспетчер задач, запуск с Windows, настройки, выход.
-- **Горячие клавиши в панели:** `Esc` — закрыть, `F5` — обновить, `Ctrl+,` — настройки.
-- Если открыть полноэкранное приложение или игру, блок в панели задач скрывается и возвращается после выхода.
+## Usage
 
-## Настройки
+- **Hover the widget** — a live card with all metrics.
+- **Left-click the widget or the tray icon** — open or close the flyout.
+- **Right-click the widget or the tray icon** — menu: refresh, Task Manager, Start with Windows, Settings, Exit.
+- **Flyout shortcuts:** `Esc` closes, `F5` refreshes, `Ctrl+,` opens Settings.
+- When a fullscreen app or game is active, the taskbar widget hides and comes back afterwards.
 
-Все изменения сохраняются автоматически.
+## Settings
 
-- **Язык интерфейса:** компактный переключатель `RU | EN` в заголовке окна настроек, всегда на виду.
-- **Датчики:** обнаруженное оборудование и доступность датчиков; предупреждение, если температура CPU недоступна.
-- **Панель задач:** показывать блок; какие показатели выводить (CPU, GPU, VRAM, RAM, температура CPU, температура GPU); положение — «Авто», «Слева» (по умолчанию), «Справа».
-- **Шрифт и размер:** в самом низу окна, в карточке «Запуск и оформление» после темы (в одном стиле с Limity): выбор любого установленного в системе шрифта или «По умолчанию» и размер **90–110 %** шагом 10 % кнопками `−` / `+`.
-  - При **100 %** весь интерфейс (панель по клику, настройки, меню, подсказка) остаётся в текущих размерах, а блок в панели задач использует увеличенную базовую типографику — визуально как 110 % от прежней основы.
-  - Выбранный шрифт и масштаб применяются ко всему интерфейсу и блоку; ширина панели и меню, высота и ширина блока пересчитываются, текст не обрезается и не накладывается.
-- **Пороги и цвета:** повышенная и критическая нагрузка (по умолчанию 70 % и 90 %), повышенная и критическая температура (75 °C и 88 °C), цвета предупреждения и критического уровня.
-- **Обновление:** 1, 2, 3 или 5 секунд; графики показывают последнюю минуту.
-- **Уведомления:** критические события — перегрев CPU или GPU либо заполнение VRAM выше критического порога (не чаще раза в 10 минут).
-- **Запуск и оформление:** название приложения, «Запускать с Windows», тема — «Как в системе», «Тёмная», «Светлая».
+Everything is saved automatically.
 
-Пороги влияют на цвет значений в блоке, панели, подсказке, трее и на текст предупреждений. Пользовательские цвета применяются к обоим уровням и обеим темам.
+- **Interface language:** compact `RU | EN` switch in the Settings title bar, always visible.
+- **Sensors:** detected hardware and sensor availability, with a warning when CPU temperature is unavailable.
+- **Taskbar:** show the widget, choose metrics (CPU, GPU, VRAM, RAM, CPU temperature, GPU temperature), position — “Auto”, “Left” (default), “Right”.
+- **Font and size:** at the very bottom of Settings, inside the “Startup & appearance” card after the theme row (same style as Limity): choose any installed system font or “Default” and a size of **90–110 %** in 10 % steps using the `−` / `+` buttons.
+  - At **100 %** the rest of the UI (flyout, settings, menu, hover card) keeps its current dimensions, while the taskbar widget uses a larger base typography — visually equal to 110 % of the previous baseline.
+  - The selected font and scale apply to both the UI and the widget; flyout/menu widths and widget width/height are recalculated so text is never clipped or overlapping.
+- **Thresholds & colors:** elevated and critical load (70 % and 90 % by default), elevated and critical temperature (75 °C and 88 °C), warning and critical colors.
+- **Update:** 1, 2, 3 or 5 seconds; charts cover the last minute.
+- **Notifications:** critical events — CPU or GPU overheating or VRAM usage above the critical threshold (at most once every 10 minutes).
+- **Startup & appearance:** application name, “Start with Windows”, theme — “Use system”, “Dark”, “Light”.
 
-## Данные и конфиденциальность
+Thresholds drive value colors in the widget, flyout, hover card, tray icon and notification text. Custom colors apply to both severity levels and both themes.
 
-- Настройки: `%LOCALAPPDATA%\Loady\settings.json`.
-- Журнал: `%LOCALAPPDATA%\Loady\log.txt` (ротация при размере более 512 КБ).
-- Сетевых запросов, телеметрии и сбора персональных данных нет.
-- Приложение не устанавливает драйверы само: PawnIO ставится вручную или через `install.ps1`.
+## Data and privacy
 
-## Сборка из исходников
+- Settings: `%LOCALAPPDATA%\Loady\settings.json`.
+- Log: `%LOCALAPPDATA%\Loady\log.txt` (rotated above 512 KB).
+- No network requests, telemetry or personal data collection.
+- The app never installs drivers on its own: PawnIO is installed manually or by `install.ps1`.
 
-Нужен .NET SDK 9. Сборка для Windows x64:
+## Building from source
+
+Requires .NET SDK 9. Publish for Windows x64:
 
 ```bash
 dotnet publish -c Release -r win-x64 -o publish
 ```
 
-Готовый `Loady.exe` и зависимости появятся в папке `publish`. Проект включает `EnableWindowsTargeting`, поэтому собирается и вне Windows; запуск и визуальная проверка — только на Windows.
+`Loady.exe` and its dependencies land in `publish`. `EnableWindowsTargeting` allows building outside Windows; running and visual checks require Windows.
 
-Диагностика датчиков без интерфейса:
+Sensor diagnostics without UI:
 
 ```powershell
 .\publish\Loady.exe --dump-snapshot "$env:TEMP\loady.json"
 Get-Content "$env:TEMP\loady.json"
 ```
 
-Smoke-тест:
+Smoke test:
 
 ```powershell
 powershell -NoProfile -File .\tests\Smoke.ps1
 ```
 
-## Технические детали
+## Technical notes
 
-- Блок в панели задач — прозрачное дочернее окно `Shell_TrayWnd`, поэтому он остаётся поверх панели задач и корректно переживает перезапуск Explorer.
-- Размеры и отступы блока вычисляются по метрикам выбранного шрифта и масштаба, а ширина панели по клику и контекстного меню масштабируется вместе с интерфейсом, поэтому системные шрифты с другой шириной символов не обрезаются.
-- Быстрый путь опроса для Intel + NVIDIA не использует тяжёлый опрос датчиков: нагрузка CPU считается по `GetSystemTimes`, память — через `GlobalMemoryStatusEx`, температура CPU читается одним MSR через PawnIO, GPU/VRAM/температура — через NVML. Опрос занимает единицы миллисекунд в секунду.
-- LibreHardwareMonitor подключается только как резервный путь для AMD, видеокарт не от NVIDIA и старых процессоров Intel.
-- UI: WPF (.NET 9), тёмная и светлая темы, акриловые всплывающие окна, собственные лёгкие элементы для полос и графиков.
-- Если сразу после входа в Windows панель задач ещё не готова, Loady не завершается с ошибкой, а повторяет подключение блока раз в секунду и появляется, как только панель задач становится доступна.
+- The taskbar widget is a transparent child window of `Shell_TrayWnd`, so it stays above the taskbar and survives Explorer restarts.
+- Widget dimensions and spacing are computed from the selected font metrics and scale, and the flyout and context menu widths scale with the UI font, so system fonts with different character widths are never clipped.
+- The Intel + NVIDIA fast path avoids heavy sensor polling: CPU load comes from `GetSystemTimes`, memory from `GlobalMemoryStatusEx`, CPU temperature from a single MSR read via PawnIO, and GPU/VRAM/temperature from NVML. Polling costs a few milliseconds per second.
+- LibreHardwareMonitor is opened only as a fallback for AMD, non-NVIDIA GPUs and older Intel CPUs.
+- UI: WPF (.NET 9), dark and light themes, acrylic popups, custom lightweight bar and sparkline controls.
+- If the taskbar is not ready yet right after Windows sign-in, Loady does not crash: it retries attaching the widget once per second and appears as soon as the taskbar becomes available.
 
-## Лицензия и сторонние компоненты
+## License and third-party components
 
-- Код Loady распространяется по лицензии Apache License 2.0 (см. [`LICENSE`](LICENSE)).
-- [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (NuGet, 0.9.6) — MPL-2.0; используется как резервный источник датчиков и содержит модуль `IntelMSR.bin` для PawnIO.
-- [PawnIO](https://pawnio.eu/) — универсальный драйвер и модули PawnIO Modules (LGPL-2.1); устанавливается отдельно, в поставку Loady не входит.
+- Loady source code is licensed under the Apache License 2.0 (see [`LICENSE`](LICENSE)).
+- [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (NuGet, 0.9.6) — MPL-2.0; used as the fallback sensor provider and ships the `IntelMSR.bin` module for PawnIO.
+- [PawnIO](https://pawnio.eu/) — universal driver and PawnIO Modules (LGPL-2.1); installed separately and not bundled with Loady.
