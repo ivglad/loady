@@ -321,35 +321,8 @@
       <!-- Body -->
       <ScrollViewer x:Name="BodyScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="14,2,14,12">
-          <!-- VRAM hero card -->
-          <Border CornerRadius="6" Background="{DynamicResource VramCardBg}" BorderBrush="{DynamicResource VramCardBorder}"
-                  BorderThickness="1" Padding="14,11,14,11">
-            <StackPanel>
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="Auto"/>
-                  <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="VRAM" FontSize="{DynamicResource AppFontSize13}" FontWeight="SemiBold" Foreground="{DynamicResource MetricAccentBrush}"/>
-                  <TextBlock Text="{loc:Loc Flyout_VideoMemory}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                </StackPanel>
-                <local:Sparkline Grid.Column="1" Width="68" Height="22" Values="{Binding VramHistory}"
-                                 Stroke="{DynamicResource MetricAccentBrush}" VerticalAlignment="Center" Margin="0,0,11,0" Opacity="0.85"/>
-                <TextBlock Grid.Column="2" Text="{Binding VramPercentText}" FontSize="{DynamicResource AppFontSize26}" FontWeight="SemiBold"
-                           Style="{StaticResource VramPercentStyle}" VerticalAlignment="Center"/>
-              </Grid>
-              <local:MeterBar Margin="0,7,0,0" Height="6" Value="{Binding VramLoadValue}" Style="{StaticResource VramBarStyle}"/>
-              <Grid Margin="0,6,0,0">
-                <TextBlock Text="{Binding VramDetailText}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding VramFreeText}" FontSize="{DynamicResource AppFontSize11}" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-              </Grid>
-            </StackPanel>
-          </Border>
-
           <!-- CPU / GPU tiles -->
-          <Grid Margin="0,10,0,0">
+          <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="10"/>
@@ -432,6 +405,33 @@
               </StackPanel>
             </Border>
           </Grid>
+
+          <!-- VRAM hero card -->
+          <Border Margin="0,10,0,0" CornerRadius="6" Background="{DynamicResource VramCardBg}" BorderBrush="{DynamicResource VramCardBorder}"
+                  BorderThickness="1" Padding="14,11,14,11">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="VRAM" FontSize="{DynamicResource AppFontSize13}" FontWeight="SemiBold" Foreground="{DynamicResource MetricAccentBrush}"/>
+                  <TextBlock Text="{loc:Loc Flyout_VideoMemory}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <local:Sparkline Grid.Column="1" Width="68" Height="22" Values="{Binding VramHistory}"
+                                 Stroke="{DynamicResource MetricAccentBrush}" VerticalAlignment="Center" Margin="0,0,11,0" Opacity="0.85"/>
+                <TextBlock Grid.Column="2" Text="{Binding VramPercentText}" FontSize="{DynamicResource AppFontSize26}" FontWeight="SemiBold"
+                           Style="{StaticResource VramPercentStyle}" VerticalAlignment="Center"/>
+              </Grid>
+              <local:MeterBar Margin="0,7,0,0" Height="6" Value="{Binding VramLoadValue}" Style="{StaticResource VramBarStyle}"/>
+              <Grid Margin="0,6,0,0">
+                <TextBlock Text="{Binding VramDetailText}" FontSize="{DynamicResource AppFontSize11_5}" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding VramFreeText}" FontSize="{DynamicResource AppFontSize11}" Foreground="{DynamicResource TextTertiary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+          </Border>
 
           <!-- RAM card -->
           <Border Margin="0,10,0,0" CornerRadius="6" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"

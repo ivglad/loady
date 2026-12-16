@@ -30,6 +30,7 @@ public static class ScreenshotRenderer
         var darkRu = MakeSettings(true, "ru");
         var darkEn = MakeSettings(true, "en");
         var lightRu = MakeSettings(false, "ru");
+        var lightEn = MakeSettings(false, "en");
 
         var tasks = new (string File, Action Render)[]
         {
@@ -37,6 +38,7 @@ public static class ScreenshotRenderer
             ("flyout-dark-ru.png", () => RenderFlyout(state, darkRu, Path.Combine(directory, "flyout-dark-ru.png"))),
             ("flyout-dark-en.png", () => RenderFlyout(state, darkEn, Path.Combine(directory, "flyout-dark-en.png"))),
             ("flyout-light-ru.png", () => RenderFlyout(state, lightRu, Path.Combine(directory, "flyout-light-ru.png"))),
+            ("flyout-light-en.png", () => RenderFlyout(state, lightEn, Path.Combine(directory, "flyout-light-en.png"))),
             ("settings-ru.png", () => RenderSettings(state, darkRu, Path.Combine(directory, "settings-ru.png"), scrollToEnd: false)),
             ("settings-en.png", () => RenderSettings(state, darkEn, Path.Combine(directory, "settings-en.png"), scrollToEnd: false)),
             ("settings-font-ru.png", () => RenderSettings(state, darkRu, Path.Combine(directory, "settings-font-ru.png"), scrollToEnd: true)),
