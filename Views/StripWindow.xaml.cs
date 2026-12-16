@@ -57,6 +57,7 @@ public partial class StripWindow : UserControl
     private static readonly SolidColorBrush IdleBrush = CreateIdleBrush();
     private readonly List<CellView> _cells = new();
     private bool _active;
+    private bool _attachFailureLogged;
     private bool _isDark = true;
     private Brush _dotBrush = Brushes.Gray;
     private Brush _iconBrush = Brushes.White;
@@ -694,18 +695,29 @@ public partial class StripWindow : UserControl
                 PositionX = point.X,
                 PositionY = point.Y
             };
+            HwndSource? host = null;
             try
             {
-                _host = new HwndSource(parameters);
+                host = new HwndSource(parameters);
+                host.AddHook(OnTaskbarMessage);
+                host.RootVisual = this;
+                _host = host;
+                _taskbar = taskbar;
+                _attachFailureLogged = false;
             }
-            catch (System.ComponentModel.Win32Exception) when (!Native.IsWindow(taskbar))
+            catch (Exception ex)
             {
-                // Explorer restarted during layout. Retry with its new HWND next tick.
+                // Right after sign-in the shell taskbar may be initializing or owned by
+                // another desktop/integrity context; CreateWindowEx then returns access
+                // denied. Keep the process alive and retry on the next layout tick.
+                try { host?.Dispose(); } catch { }
+                if (!_attachFailureLogged)
+                {
+                    _attachFailureLogged = true;
+                    Log.Info($"Taskbar strip attach postponed: {ex.GetType().Name}: {ex.Message}");
+                }
                 return;
             }
-            _host.AddHook(OnTaskbarMessage);
-            _host.RootVisual = this;
-            _taskbar = taskbar;
         }
         else if (Native.GetWindowRect(Handle, out var r) && r.Left == x && r.Top == y &&
                  r.Width == width && r.Height == height && Native.IsWindowVisible(Handle))

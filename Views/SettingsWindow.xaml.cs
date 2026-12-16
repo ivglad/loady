@@ -93,7 +93,7 @@ public partial class SettingsWindow : Window
         StartupToggle.IsChecked = _settings.StartWithWindows;
         SetRadio("stripPos", _settings.StripPosition);
         SetRadio("theme", _settings.Theme);
-        SetRadio("lang", _settings.Language);
+        SetRadio("language", _settings.Language);
 
         LoadFontChoices();
         UpdateFontSizeControls();

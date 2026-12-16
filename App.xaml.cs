@@ -80,9 +80,13 @@ public partial class App : Application
 
     private string AppTitle => string.IsNullOrWhiteSpace(_settings.AppName) ? "Loady" : _settings.AppName.Trim();
 
+    private bool _stripPositionErrorLogged;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += (_, args) => Log.Error("Unhandled UI exception", args.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception: " + args.ExceptionObject);
 
         // Diagnostic mode: Loady.exe --dump-snapshot <path>
         int dumpIdx = Array.IndexOf(e.Args, "--dump-snapshot");
@@ -308,27 +312,48 @@ public partial class App : Application
     private void UpdateStripPosition()
     {
         if (_exiting || _strip == null) return;
+        try
+        {
+            UpdateStripPositionCore();
+            _stripPositionErrorLogged = false;
+        }
+        catch (Exception ex)
+        {
+            // A transient taskbar/shell state after sign-in or an Explorer restart must
+            // never terminate the tray process; the 1-second layout timer retries.
+            if (!_stripPositionErrorLogged)
+            {
+                _stripPositionErrorLogged = true;
+                Log.Error("Strip positioning failed, will retry", ex);
+            }
+        }
+    }
+
+    private void UpdateStripPositionCore()
+    {
+        var strip = _strip;
+        if (strip == null) return;
         if (!_settings.ShowTaskbarStrip)
         {
-            _strip.Hide();
+            strip.Hide();
             return;
         }
         if (TaskbarLocator.IsFullscreenAppActive())
         {
-            _strip.Hide();
+            strip.Hide();
             if (_flyout?.IsVisible == true) _flyout.Hide();
             return;
         }
-        var layout = TaskbarLocator.GetLayout(_strip.Handle);
+        var layout = TaskbarLocator.GetLayout(strip.Handle);
         if (layout == null)
         {
-            _strip.Hide();
+            strip.Hide();
             return;
         }
         double dpi = Native.GetDpiForWindow(layout.Handle);
         double scale = dpi <= 0 ? 1.0 : dpi / 96.0;
-        int widthPx = (int)Math.Round(_strip.Width * scale);
-        int heightPx = (int)Math.Round(_strip.Height * scale);
+        int widthPx = (int)Math.Round(strip.Width * scale);
+        int heightPx = (int)Math.Round(strip.Height * scale);
         var taskbar = (layout.Handle, layout.Left, layout.Top, layout.Width, layout.Height);
         if (taskbar != _lastTaskbar)
         {
@@ -357,7 +382,7 @@ public partial class App : Application
             x = layout.Left + (int)Math.Round(4 * scale);
         }
         int y = layout.Top + (layout.Height - heightPx) / 2;
-        _strip.PositionAt(layout.Handle, x, y, widthPx, heightPx);
+        strip.PositionAt(layout.Handle, x, y, widthPx, heightPx);
     }
 
     private Rect GetStripAnchorPx()

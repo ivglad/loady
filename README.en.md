@@ -126,6 +126,7 @@ powershell -NoProfile -File .\tests\Smoke.ps1
 - The Intel + NVIDIA fast path avoids heavy sensor polling: CPU load comes from `GetSystemTimes`, memory from `GlobalMemoryStatusEx`, CPU temperature from a single MSR read via PawnIO, and GPU/VRAM/temperature from NVML. Polling costs a few milliseconds per second.
 - LibreHardwareMonitor is opened only as a fallback for AMD, non-NVIDIA GPUs and older Intel CPUs.
 - UI: WPF (.NET 9), dark and light themes, acrylic popups, custom lightweight bar and sparkline controls.
+- If the taskbar is not ready yet right after Windows sign-in, Loady does not crash: it retries attaching the widget once per second and appears as soon as the taskbar becomes available.
 
 ## License and third-party components
 

@@ -140,31 +140,6 @@
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="LangRadioStyle" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="{DynamicResource SegmentText}"/>
-      <Setter Property="FontSize" Value="{DynamicResource AppFontSize10_5}"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="Bd" CornerRadius="3" Padding="8,4" Background="Transparent">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
-              </Trigger>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SegmentSelectedBg}"/>
-                <Setter Property="Foreground" Value="{DynamicResource SegmentSelectedText}"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
   </Window.Resources>
 
   <Border CornerRadius="8" Background="{DynamicResource FlyoutTint}" BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1" ClipToBounds="True">
@@ -179,18 +154,20 @@
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
           <ContentControl Style="{StaticResource AppMarkStyle}" Width="20" Height="20" VerticalAlignment="Center"/>
           <TextBlock Text="{loc:Loc Settings_TitleBar}" FontSize="{DynamicResource AppFontSize12_5}" Foreground="{DynamicResource TextSecondary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-          <Border Style="{StaticResource SegWrapStyle}" Margin="0,0,10,0" ToolTip="{loc:Loc Settings_LanguageTip}">
-            <StackPanel Orientation="Horizontal">
-              <RadioButton Content="RU" Tag="ru" GroupName="lang" Style="{StaticResource LangRadioStyle}" Checked="LanguageRadio_Checked"/>
-              <RadioButton Content="EN" Tag="en" GroupName="lang" Style="{StaticResource LangRadioStyle}" Checked="LanguageRadio_Checked"/>
-            </StackPanel>
-          </Border>
+        <Border Grid.Column="1" Style="{StaticResource SegWrapStyle}" Margin="0,0,8,0" VerticalAlignment="Center"
+                ToolTip="{loc:Loc Settings_LanguageTip}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Content="RU" Tag="ru" GroupName="language" Style="{StaticResource SegmentRadioStyle}" Checked="LanguageRadio_Checked"/>
+            <RadioButton Content="EN" Tag="en" GroupName="language" Style="{StaticResource SegmentRadioStyle}" Checked="LanguageRadio_Checked"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
           <Button Style="{StaticResource CapButtonStyle}" Click="Minimize_Click" ToolTip="{loc:Loc Common_Minimize}">
             <Path Data="M0,5 L10,5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1"/>
           </Button>
