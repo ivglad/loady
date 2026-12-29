@@ -88,6 +88,15 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) => Log.Error("Unhandled UI exception", args.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception: " + args.ExceptionObject);
 
+        // Installer helper: Loady.exe --register-autostart (writes the unlimited logon task and exits)
+        if (e.Args.Contains("--register-autostart", StringComparer.OrdinalIgnoreCase))
+        {
+            bool registered = Autostart.SetEnabled(true);
+            Log.Info(registered ? "Autostart task registered (unlimited run time)" : "Autostart task registration failed");
+            Shutdown(registered ? 0 : 1);
+            return;
+        }
+
         // Diagnostic mode: Loady.exe --dump-snapshot <path>
         int dumpIdx = Array.IndexOf(e.Args, "--dump-snapshot");
         if (dumpIdx >= 0 && dumpIdx + 1 < e.Args.Length)
@@ -130,7 +139,9 @@ public partial class App : Application
         {
             if (_settings.StartWithWindows)
             {
-                if (!Autostart.IsEnabled() && !Autostart.SetEnabled(true))
+                // Upgrade old tasks created with the 72-hour default limit, and register
+                // the task when it is missing. Already valid tasks are left untouched.
+                if (!Autostart.IsUnlimited() && !Autostart.SetEnabled(true))
                     Log.Info("Autostart task could not be registered at startup");
             }
             else if (Autostart.IsEnabled())

@@ -37,7 +37,9 @@ GPU   2% 37°  │  VRAM 15%
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Скрипт копирует Loady в `%LOCALAPPDATA%\Programs\Loady`, устанавливает PawnIO, если его нет, регистрирует задачу входа `\Loady\Autorun` с повышенными правами и запускает Loady. Параметры: `-NoStart`, `-SkipPawnIO`, `-Source <папка>`.
+Скрипт копирует Loady в `%LOCALAPPDATA%\Programs\Loady`, устанавливает PawnIO, если его нет, регистрирует задачу входа `\Loady\Autorun` с повышенными правами и без ограничения времени работы и запускает Loady. Параметры: `-NoStart`, `-SkipPawnIO`, `-Source <папка>`.
+
+Задача входа создаётся без ограничения времени работы (`ExecutionTimeLimit=PT0S`): стандартный лимит планировщика Windows в 72 часа иначе останавливает Loady через трое суток. Если Loady пропал ровно через три дня после входа в систему, обновите задачу командой `Loady.exe --register-autostart` из PowerShell от имени администратора или переустановите через `install.ps1`.
 
 Чтобы заменить TrafficMonitor, отключите у него автозапуск, выйдите из него и выберите в Loady положение блока «Слева». Loady займёт левый край панели задач, остальные виджеты сдвинутся правее.
 

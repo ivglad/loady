@@ -37,7 +37,9 @@ Open PowerShell as administrator in the extracted folder and run:
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The script copies Loady to `%LOCALAPPDATA%\Programs\Loady`, installs PawnIO if missing, registers the `\Loady\Autorun` logon task with highest privileges and starts Loady. Options: `-NoStart`, `-SkipPawnIO`, `-Source <folder>`.
+The script copies Loady to `%LOCALAPPDATA%\Programs\Loady`, installs PawnIO if missing, registers the `\Loady\Autorun` logon task with highest privileges and no run-time limit and starts Loady. Options: `-NoStart`, `-SkipPawnIO`, `-Source <folder>`.
+
+The logon task is created with unlimited run time (`ExecutionTimeLimit=PT0S`); Windows Task Scheduler's default 72-hour limit would otherwise stop Loady after three days. If Loady disappears exactly three days after sign-in, update the task by running `Loady.exe --register-autostart` from an elevated prompt or by reinstalling with `install.ps1`.
 
 To replace TrafficMonitor, turn off its autostart and exit it, then choose Left in Loady widget position. Loady takes the left edge of the taskbar and other widgets move right.
 

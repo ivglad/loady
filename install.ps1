@@ -55,12 +55,13 @@ if ($SkipPawnIO) {
 }
 
 $exe = Join-Path $InstallDir 'Loady.exe'
-$taskName = '\Loady\Autorun'
-& schtasks.exe /Create /TN $taskName /TR "`"$exe`" --minimized" /SC ONLOGON /RL HIGHEST /F | Out-Null
-if ($LASTEXITCODE -ne 0) {
+# The app registers the task from XML with ExecutionTimeLimit=PT0S;
+# plain schtasks /Create would impose the 72-hour default limit.
+$reg = Start-Process -FilePath $exe -ArgumentList '--register-autostart' -Wait -PassThru
+if ($reg.ExitCode -ne 0) {
     Write-Warning 'Could not register the logon task. Turn on "Start with Windows" inside Loady or run this script as administrator.'
 } else {
-    Write-Host "[3/3] Autostart task registered: $taskName"
+    Write-Host '[3/3] Autostart task registered: \Loady\Autorun (unlimited run time)'
 }
 
 if (-not $NoStart) {

@@ -41,6 +41,15 @@ try {
         Write-Warning 'CPU temperature is unavailable (PawnIO is not installed or Loady has no access).'
     }
 
+    $task = Get-ScheduledTask -TaskPath '\Loady\' -TaskName 'Autorun' -ErrorAction SilentlyContinue
+    if ($task) {
+        $limit = $task.Settings.ExecutionTimeLimit
+        if ($limit -and $limit -ne 'PT0S') {
+            throw "Autostart task has ExecutionTimeLimit=$limit; expected PT0S (unlimited), otherwise Windows stops Loady after 72 hours."
+        }
+        Write-Host ("Autostart task: ExecutionTimeLimit={0}, DisallowStartIfOnBatteries={1}" -f $limit, $task.Settings.DisallowStartIfOnBatteries)
+    }
+
     $app = Get-Process Loady -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($app) {
         Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
