@@ -53,7 +53,9 @@ Without the script, copy `publish` to a permanent location, install PawnIO and r
 - In the flyout, `Esc` closes it, `F5` refreshes and `Ctrl+,` opens Settings.
 - Fullscreen apps and games hide the widget until you leave them.
 
-Settings save changes automatically. They cover language, sensor status, widget visibility and position, visible metrics, thresholds and colors, refresh rate (1, 2, 3 or 5 seconds), critical notifications, theme (Use system, Dark, Light), Start with Windows and the interface font.
+Settings save changes automatically. They cover language, sensor status, widget visibility and position, visible metrics, thresholds and colors, refresh rate (1, 2, 3 or 5 seconds), critical notifications, theme (Use system, Dark, Light), Start with Windows, tray icon visibility and the interface font.
+
+You can hide the tray icon in Settings → Startup and appearance → Show tray icon. The taskbar widget and the tray icon cannot both be hidden, so the menu and settings always stay reachable through the remaining one.
 
 Font and size are at the bottom of Settings in the Startup and appearance card. Pick any installed system font or Default and a size from 90 to 110 % in 10 % steps. At 100 % the UI keeps its normal size while the taskbar widget uses a larger base typography.
 

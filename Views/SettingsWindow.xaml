@@ -565,6 +565,23 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE7E7;" Style="{StaticResource RowIconStyle}"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Loc Row_TrayIconTitle}" Style="{StaticResource RowTitleStyle}"/>
+                    <TextBlock Text="{loc:Loc Row_TrayIconDesc}" Style="{StaticResource RowDescStyle}"/>
+                  </StackPanel>
+                  <ToggleButton x:Name="TrayIconToggle" Grid.Column="2" Style="{StaticResource ToggleSwitchStyle}"
+                                VerticalAlignment="Center" Checked="Toggle_Changed" Unchecked="Toggle_Changed"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource SepStyle}"/>
+              <Border Style="{StaticResource RowBorderStyle}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
                   <TextBlock Text="&#xE790;" Style="{StaticResource RowIconStyle}"/>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{loc:Loc Row_ThemeTitle}" Style="{StaticResource RowTitleStyle}"/>

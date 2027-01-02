@@ -55,6 +55,8 @@ public sealed class SettingsStore
         if (s.AppName.Length > 40) s.AppName = s.AppName[..40].Trim();
         if (!AppSettings.RefreshOptions.Contains(s.RefreshIntervalSeconds)) s.RefreshIntervalSeconds = 1;
         if (s.StripPosition is not ("auto" or "left" or "right")) s.StripPosition = "left";
+        // Never hide both entry points (taskbar widget and tray icon) at once.
+        if (!s.ShowTaskbarStrip && !s.ShowTrayIcon) s.ShowTaskbarStrip = true;
         if (s.Theme is not ("system" or "dark" or "light")) s.Theme = "system";
         s.Language = Localization.NormalizeLanguage(s.Language);
 

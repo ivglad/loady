@@ -9,6 +9,7 @@ public sealed class AppSettings
     public string AppName { get; set; } = "Loady";
     public int RefreshIntervalSeconds { get; set; } = 1;
     public bool ShowTaskbarStrip { get; set; } = true;
+    public bool ShowTrayIcon { get; set; } = true;
     public string StripPosition { get; set; } = "left"; // auto | left | right
 
     // Strip content (order is fixed: loads first, then memory, then temperatures).

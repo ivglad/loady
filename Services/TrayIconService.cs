@@ -14,11 +14,11 @@ public sealed class TrayIconService : IDisposable
     public event Action? LeftClick;
     public event Action? RightClick;
 
-    public TrayIconService()
+    public TrayIconService(bool visible = true)
     {
         _icon = new NotifyIcon
         {
-            Visible = true,
+            Visible = visible,
             Text = "Loady",
         };
         UpdateIcon(true, "ok", new AppSettings());
@@ -46,6 +46,22 @@ public sealed class TrayIconService : IDisposable
         if (severities.Contains("critical")) return "critical";
         if (severities.Contains("warning")) return "warning";
         return "ok";
+    }
+
+    public bool Visible => _icon.Visible;
+
+    public void SetVisible(bool visible)
+    {
+        try
+        {
+            if (_icon.Visible == visible) return;
+            _icon.Visible = visible;
+            Log.Info(visible ? "Tray icon shown" : "Tray icon hidden");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Tray icon visibility change failed", ex);
+        }
     }
 
     public void Update(AppState state, AppSettings settings, bool dark)
@@ -130,6 +146,7 @@ public sealed class TrayIconService : IDisposable
 
     public void ShowBalloon(string title, string text, ToolTipIcon icon = ToolTipIcon.Info)
     {
+        if (!_icon.Visible) return;
         try
         {
             _icon.ShowBalloonTip(5000, title, text, icon);

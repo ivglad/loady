@@ -23,7 +23,8 @@ public enum SettingsChange
     Startup = 128,
     Title = 256,
     Language = 512,
-    Font = 1024
+    Font = 1024,
+    TrayIcon = 2048
 }
 
 public partial class SettingsWindow : Window
@@ -39,6 +40,7 @@ public partial class SettingsWindow : Window
     private FontChoice? _defaultFontChoice;
     private bool _loading;
     private bool _updatingChips;
+    private bool _updatingEntryPoints;
     private bool _isDark = true;
     private AppState? _lastState;
 
@@ -91,6 +93,7 @@ public partial class SettingsWindow : Window
         GpuTempChip.IsChecked = _settings.ShowGpuTemp;
         CriticalNotifyToggle.IsChecked = _settings.CriticalNotifications;
         StartupToggle.IsChecked = _settings.StartWithWindows;
+        TrayIconToggle.IsChecked = _settings.ShowTrayIcon;
         SetRadio("stripPos", _settings.StripPosition);
         SetRadio("theme", _settings.Theme);
         SetRadio("language", _settings.Language);
@@ -104,6 +107,21 @@ public partial class SettingsWindow : Window
         RefreshValueText.Text = Localization.Instance.Interval(_settings.RefreshIntervalSeconds);
         UpdateRangeAndSwatches();
         _loading = false;
+        UpdateEntryPointLocks();
+    }
+
+    private void UpdateEntryPointLocks()
+    {
+        if (StripToggle == null || TrayIconToggle == null) return;
+        bool tray = _settings.ShowTrayIcon;
+        bool strip = _settings.ShowTaskbarStrip;
+        // The widget and the tray icon cannot both be hidden: otherwise the menu
+        // (settings, exit) becomes unreachable while the app keeps running.
+        StripToggle.IsEnabled = tray || !strip;
+        TrayIconToggle.IsEnabled = strip || !tray;
+        string tip = Loc.T("Tip_EntryPointRequired");
+        StripToggle.ToolTip = StripToggle.IsEnabled ? null : tip;
+        TrayIconToggle.ToolTip = TrayIconToggle.IsEnabled ? null : tip;
     }
 
     private void LoadFontChoices()
@@ -314,6 +332,7 @@ public partial class SettingsWindow : Window
         UpdateFontSizeControls();
         _loading = false;
         UpdateRangeAndSwatches();
+        UpdateEntryPointLocks();
         if (_lastState != null) UpdateStatus(_lastState, _settings);
     }
 
@@ -431,11 +450,34 @@ public partial class SettingsWindow : Window
 
     private void Toggle_Changed(object sender, RoutedEventArgs e)
     {
-        if (_loading) return;
+        if (_loading || _updatingEntryPoints) return;
         if (ReferenceEquals(sender, StripToggle))
         {
-            _settings.ShowTaskbarStrip = StripToggle.IsChecked == true;
+            bool desired = StripToggle.IsChecked == true;
+            if (!desired && !_settings.ShowTrayIcon)
+            {
+                _updatingEntryPoints = true;
+                StripToggle.IsChecked = true;
+                _updatingEntryPoints = false;
+                return;
+            }
+            _settings.ShowTaskbarStrip = desired;
+            UpdateEntryPointLocks();
             Changed?.Invoke(SettingsChange.Strip);
+        }
+        else if (ReferenceEquals(sender, TrayIconToggle))
+        {
+            bool desired = TrayIconToggle.IsChecked == true;
+            if (!desired && !_settings.ShowTaskbarStrip)
+            {
+                _updatingEntryPoints = true;
+                TrayIconToggle.IsChecked = true;
+                _updatingEntryPoints = false;
+                return;
+            }
+            _settings.ShowTrayIcon = desired;
+            UpdateEntryPointLocks();
+            Changed?.Invoke(SettingsChange.TrayIcon);
         }
         else if (ReferenceEquals(sender, CriticalNotifyToggle))
         {

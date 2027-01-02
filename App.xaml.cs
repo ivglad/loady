@@ -155,7 +155,7 @@ public partial class App : Application
         _sensor = new SensorService(_settings.RefreshIntervalSeconds);
         _sensor.SnapshotReady += OnSnapshot;
 
-        _tray = new TrayIconService();
+        _tray = new TrayIconService(_settings.ShowTrayIcon);
         _tray.LeftClick += OnTrayLeftClick;
         _tray.RightClick += OnTrayRightClick;
 
@@ -578,6 +578,8 @@ public partial class App : Application
                     System.Windows.Forms.ToolTipIcon.Warning);
             }
         }
+        if (change.HasFlag(SettingsChange.TrayIcon))
+            _tray.SetVisible(_settings.ShowTrayIcon);
         if (change.HasFlag(SettingsChange.Palette))
             _theme.ApplyPalette(_settings);
         if (change.HasFlag(SettingsChange.Title))
